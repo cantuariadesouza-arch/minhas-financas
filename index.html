@@ -418,7 +418,8 @@ const CCORES=[['Roxo','#8a05be'],['Preto','#2a2a30'],['Azul','#1f4fd1'],['Laranj
 const ccGrad=c=>`linear-gradient(135deg,${c} 0%,color-mix(in srgb,${c} 70%,#000) 60%,color-mix(in srgb,${c} 40%,#000) 100%)`;
 function usoCartao(cid){return r2(Object.values(lanc).filter(x=>x.cartao===cid&&!fatPaga(cid,x.mes)).reduce((s,x)=>s+(+x.valor||0),0))}
 const SAI=t=>t==='despesa'||t==='gasto'||t==='investimento'||t==='dizimo';
-const temDz=x=>x.tipo==='receita'&&(x.virtual?!(cfg.semDizimo||{})[x.id]:x.dizimo!==false);
+const dzOn=()=>cfg.dizimo!==false;
+const temDz=x=>dzOn()&&x.tipo==='receita'&&(x.virtual?!(cfg.semDizimo||{})[x.id]:x.dizimo!==false);
 const PADRAO={empresa:'',base:0,reajuste:0,ajuda:0,emprestimo:0,vale:0,convenio:0,consignado:0,outros:0,salAnterior:0,mesesRetro:0,dependentes:0};
 let agDia=null,evs=[],agSt='',agWin=null,agUnsub=null,mcp=null,meses={},lanc={},cfg={saldos:{}},db=null,M=null,view='ini',filtro='todos',sel=null,segAj=false;
 
@@ -478,11 +479,12 @@ function rIni(){
  $('iacc').innerHTML=accCards();$('imn').textContent=nomeMes(M).toLowerCase();
  const E=sum(ent),S=sum(sai),sb=r2(E-S);$('ie').textContent=R(E);$('is').textContent=R(S);$('isb').textContent=R(sb);$('isb').className=sb<0?'red':'grn';
  const pu=E>0?Math.min(100,S/E*100):S>0?100:0;$('ib1').style.width=pu+'%';$('ib2').textContent=E>0?P(S/E*100)+' do que entra já tem destino':'Sem entradas previstas';$('ib3').textContent='';
- $('itipo').innerHTML=['dizimo','despesa','gasto','investimento','receita'].map(t=>{const a=it.filter(x=>x.tipo===t),p=sum(a),r=sum(a.filter(x=>x.status==='realizado')),e=t==='receita';
+ $('itipo').innerHTML=['dizimo','despesa','gasto','investimento','receita'].filter(t=>t!=='dizimo'||dzOn()).map(t=>{const a=it.filter(x=>x.tipo===t),p=sum(a),r=sum(a.filter(x=>x.status==='realizado')),e=t==='receita';
   return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row" style="border:0;padding:0"><span style="font-weight:600"><span class="dot" style="background:${TIPOS[t][2]}"></span> ${TIPOS[t][0]}</span><span>${R(p)} <small class="sm">previsto</small></span></div>
   <div class="row" style="border:0;padding:2px 0 0;font-size:14px"><span class="grn">${e?'Recebido':'Pago'} ${R(r)}</span><span class="org">${e?'A receber':'A pagar'} ${R(r2(p-r))}</span></div><div class="bar" style="margin:6px 0 0;height:8px"><i style="width:${p>0?r/p*100:0}%;background:${TIPOS[t][2]}"></i></div></div>`}).join('');
  const pe=it.filter(x=>x.status!=='realizado'&&x.tipo!=='transferencia').slice(0,6);
  $('ipend').innerHTML=pe.length?pe.map(itemHTML).join(''):'<p class="empty">Tudo em dia neste mês.</p>';
+ $('dzm').closest('.card').hidden=!dzOn();
  const dz=dzInfo(M,it);$('dzm').textContent=nomeMes(M,1);$('dz1').textContent=R(dz.devido);$('dz2').textContent=R(dz.pago);
  $('dz3l').textContent=dz.extra>0?'Dizimado a mais':'A dizimar';$('dz3').textContent=R(dz.extra>0?dz.extra:dz.falta);$('dz3').className=dz.falta>0?'org':'grn';
  $('dz4').textContent=`10% de ${R(dz.base)} em entradas com dízimo. Cada dízimo fica previsto no mesmo dia da entrada`+(dz.prox?` · próximo: ${dBR(dz.prox.data)}, ${R(dz.prox.valor)}.`:'.');
@@ -493,10 +495,10 @@ function rIni(){
 function itemHTML(x){const t=TIPOS[x.tipo]||TIPOS.gasto,ent=x.tipo==='receita';
  const cc=x.cartao&&x.tipo!=='fatura'?cartao(x.cartao):null;
  const st=cc?`<span class="pill ${x.status==='realizado'?'ok':'pv'}">Cartão ${esc(cc.nome)}${x.status==='realizado'?' · fatura paga':''}</span>`:x.status==='realizado'?`<span class="pill ok">${ent?'Recebido':x.tipo==='transferencia'?'Feito':'Pago'} · ${esc(x.tipo==='transferencia'?cNome(x.conta)+' → '+cNome(x.destino):cNome(x.conta))}</span>`:`<span class="pill pv" ${x.data&&x.data<hoje()?'style="color:var(--r)"':''}>${x.data&&x.data<hoje()?'Atrasado':ent?'A receber':x.tipo==='transferencia'?'Previsto':'A pagar'}</span>`;
- return `<button class="it" data-id="${esc(x.id)}" data-m="${esc(x.mes)}"><span class="ic" style="background:${t[2]}22;color:${t[2]}">${t[1]}</span><span class="tx"><b>${esc(x.desc)}</b><small>${esc(x.cat||t[0])}${x.data?' · '+dBR(x.data):''}${x.tipo==='fatura'?' · já somada nos gastos':''}${x.tipo==='receita'&&!temDz(x)?' · sem dízimo':''}</small></span><span class="vv"><b class="${ent?'grn':x.tipo==='transferencia'?'':'red'}">${ent?'+':x.tipo==='transferencia'?'':'−'} ${R(x.valor)}</b>${st}</span></button>`}
+ return `<button class="it" data-id="${esc(x.id)}" data-m="${esc(x.mes)}"><span class="ic" style="background:${t[2]}22;color:${t[2]}">${t[1]}</span><span class="tx"><b>${esc(x.desc)}</b><small>${esc(x.cat||t[0])}${x.data?' · '+dBR(x.data):''}${x.tipo==='fatura'?' · já somada nos gastos':''}${x.tipo==='receita'&&dzOn()&&!temDz(x)?' · sem dízimo':''}</small></span><span class="vv"><b class="${ent?'grn':x.tipo==='transferencia'?'':'red'}">${ent?'+':x.tipo==='transferencia'?'':'−'} ${R(x.valor)}</b>${st}</span></button>`}
 const FILT=[['todos','Todos'],['receita','Receitas'],['despesa','Despesas'],['gasto','Gastos'],['investimento','Investimentos'],['dizimo','Dízimo'],['transferencia','Transferências']];
 function rLan(){
- $('filt').innerHTML=FILT.map(f=>`<option value="${f[0]}"${filtro===f[0]?' selected':''}>${f[1]}</option>`).join('');
+ $('filt').innerHTML=FILT.filter(f=>f[0]!=='dizimo'||dzOn()).map(f=>`<option value="${f[0]}"${filtro===f[0]?' selected':''}>${f[1]}</option>`).join('');
  let it=itens(M);if(filtro!=='todos')it=it.filter(x=>x.tipo===filtro);else it=it.filter(x=>x.tipo!=='transferencia');
  const sum=a=>r2(a.reduce((s,x)=>s+(+x.valor||0),0)),pen=a=>sum(a.filter(x=>x.status!=='realizado'));
  if(filtro==='todos'){const e=it.filter(x=>x.tipo==='receita'),o=it.filter(x=>SAI(x.tipo)),sb=r2(sum(e)-sum(o));
@@ -728,7 +730,7 @@ $('ov').onclick=e=>{if(e.target===$('ov'))fechar()};
 const optC=(v)=>CONTAS.map(c=>`<option value="${c[0]}"${c[0]===v?' selected':''}>${c[1]}</option>`).join('');
 function formLanc(x){const n=!x||!x.id;x=x||{tipo:filtro!=='todos'&&filtro!=='transferencia'?filtro:'despesa',desc:'',cat:'',valor:'',data:M+'-10',status:'previsto',conta:'itau',dizimo:true};
  abrir(`<h2>${n?'Novo lançamento':'Editar lançamento'}</h2><form class="f" id="fl">
- <div class="w"><label for="lt">Tipo</label><select id="lt">${['despesa','gasto','investimento','receita','dizimo'].map(t=>`<option value="${t}"${x.tipo===t?' selected':''}>${TIPOS[t][0]}</option>`).join('')}</select></div>
+ <div class="w"><label for="lt">Tipo</label><select id="lt">${['despesa','gasto','investimento','receita','dizimo'].filter(t=>t!=='dizimo'||dzOn()||x.tipo==='dizimo').map(t=>`<option value="${t}"${x.tipo===t?' selected':''}>${TIPOS[t][0]}</option>`).join('')}</select></div>
  <div class="w"><label for="ld">Descrição</label><input id="ld" value="${esc(x.desc)}" placeholder="Conta de luz"></div>
  <div><label for="lv">Valor (R$)</label><input id="lv" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(x.valor)}"></div>
  <div><label for="ldt">Data / vencimento</label><input id="ldt" type="date" value="${esc(x.data)}"></div>
@@ -740,7 +742,7 @@ function formLanc(x){const n=!x||!x.id;x=x||{tipo:filtro!=='todos'&&filtro!=='tr
  <div class="w" id="lokw"><label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input id="lok" type="checkbox" style="width:22px;height:22px" ${x.status==='realizado'?'checked':''}> Já foi pago / recebido</label></div>
  <div class="w" id="lcw" ${x.status==='realizado'?'':'hidden'}><label for="lco">Conta</label><select id="lco">${optC(x.conta||'itau')}</select></div>
  </form><p class="msg red" id="lerr"></p><button class="btn pri wfull" id="lsv">Salvar</button><button class="btn wfull" id="lcx" style="margin-top:8px">Cancelar</button>`);
- const tipoUI=()=>{const t=$('lt').value,r=t==='receita',podeC=cartoes().length&&t!=='receita'&&t!=='dizimo';$('lrw').hidden=!r;$('ldw').hidden=!r;$('lcw2').hidden=r;$('lpw').hidden=!podeC;if(!podeC)$('lpg').value='';
+ const tipoUI=()=>{const t=$('lt').value,r=t==='receita',podeC=cartoes().length&&t!=='receita'&&t!=='dizimo';$('lrw').hidden=!r;$('ldw').hidden=!r||!dzOn();$('lcw2').hidden=r;$('lpw').hidden=!podeC;if(!podeC)$('lpg').value='';
   const cid=$('lpg').value,c=cartao(cid);$('lpaw').hidden=!c||!n;$('lokw').hidden=!!c;$('lcw').hidden=!!c||!$('lok').checked;
   if(c){const N=Math.max(1,Math.floor(+$('lpa').value||1)),v=r2($('lv').value),f=$('ldt').value?faturaDe(c,$('ldt').value):'';$('lpinfo').textContent=(f?'Primeira parcela na fatura de '+nomeMes(f).toLowerCase()+'.':'')+(N>1&&v>0?' '+N+'x de '+R(r2(v/N))+'.':'')}};
  tipoUI();$('lt').onchange=tipoUI;$('lpg').onchange=tipoUI;$('lpa').oninput=tipoUI;$('lv').oninput=tipoUI;$('ldt').onchange=tipoUI;
@@ -761,7 +763,7 @@ function acoes(id,m){const x=itens(okMes(m)?m:M).find(i=>i.id===id)||lanc[id];if
  ${x.tipo==='fatura'?fatLista(x.cartao,x.mes):''}${cc?`<p class="sm">Comprado em ${dBR(x.data)} no cartão <b>${esc(cc.nome)}</b>${x.parcela?' · parcela '+esc(x.parcela):''}. Entra na fatura de ${nomeMes(x.mes).toLowerCase()} (vence dia ${cc.vence})${x.status==='realizado'?', que já foi paga':''}.</p>`:x.status==='realizado'?`<p class="sm">${ent?'Recebido':tr?'Transferido':'Pago'} em ${dBR(x.data)} · ${esc(tr?cNome(x.conta)+' → '+cNome(x.destino):cNome(x.conta))}</p><button class="btn wfull" id="aun">Voltar para previsto</button>`:
  `<div class="f" style="margin-top:12px"><div><label for="aco">${ent?'Entrou em':'Saiu de'}</label><select id="aco">${optC(x.conta||'itau')}</select></div><div><label for="adt">Data</label><input id="adt" type="date" value="${hoje()}"></div><div class="w"><label for="avl">Valor ${ent?'recebido':'pago'}</label><input id="avl" type="number" step="0.01" inputmode="decimal" value="${esc(x.valor)}"></div></div>
  <button class="btn pri wfull" id="aok">${ent?'Recebi':x.tipo==='dizimo'?'Dizimei':x.tipo==='fatura'?'Paguei a fatura':'Paguei'}</button>`}
- ${ent?`<label class="tg" style="margin-top:14px"><input id="adz" type="checkbox" ${temDz(x)?'checked':''}> Entra no dízimo (10%)</label>`:''}
+ ${ent&&dzOn()?`<label class="tg" style="margin-top:14px"><input id="adz" type="checkbox" ${temDz(x)?'checked':''}> Entra no dízimo (10%)</label>`:''}
  ${x.origem==='salario'||x.origem==='dizimo'||x.origem==='guia'||x.origem==='fatura'||tr?'':'<button class="btn wfull" id="aed" style="margin-top:8px">Editar</button>'}
  ${x.virtual?'':'<button class="btn dng wfull" id="adl" style="margin-top:8px">Excluir</button>'}<button class="btn wfull" id="acx" style="margin-top:8px">Fechar</button>`);
  $('acx').onclick=fechar;
@@ -807,10 +809,12 @@ function formBanco(c){const C=CONTAS.find(x=>x[0]===c),b={tipo:'Corrente',pix:[]
   cfg={...cfg,bancos:{...(cfg.bancos||{}),[c]:d}};extrato(c);try{await put('config/contas',cfg)}catch(e){}}}
 const PERFIL=[['nome','Nome completo','text'],['apelido','Apelido / como quer ser chamado','text'],['nascimento','Data de nascimento','date'],['email','E-mail','email'],['telefone','Telefone / WhatsApp','tel'],['cpf','CPF','text'],['cidade','Cidade / UF','text'],['endereco','Endereço','text'],['profissao','Profissão / empresa','text'],['igreja','Igreja','text'],['emergencia','Contato de emergência','text'],['obs','Observações','text']];
 function iniciais(){const p=cfg.perfil||{};const n=(p.apelido||p.nome||'').trim();$('pfi').textContent=n?n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase():'?'}
-$('pfb').onclick=()=>{const p=cfg.perfil||{};abrir(`<h2>Meu perfil</h2><p class="sm">Fica salvo só para você.</p><div class="f" style="margin-top:10px">${PERFIL.map(([k,l,t])=>`<div class="w"><label for="pf-${k}">${l}</label><input id="pf-${k}" type="${t}" value="${esc(p[k]||'')}"></div>`).join('')}</div>
+$('pfb').onclick=()=>{const p=cfg.perfil||{};abrir(`<h2>Meu perfil</h2><p class="sm">Fica salvo só para você.</p><div class="f" style="margin-top:10px"><div class="w"><label for="pf-renda">Como você trabalha</label><select id="pf-renda">${Object.entries(RENDA).map(([k,l])=>`<option value="${k}"${renda()===k?' selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="w"><label for="pf-dz">Calcular dízimo (10% das entradas)</label><select id="pf-dz"><option value="1"${dzOn()?' selected':''}>Sim, calcular o dízimo</option><option value="0"${dzOn()?'':' selected'}>Não calcular</option></select></div>
+ ${PERFIL.map(([k,l,t])=>`<div class="w"><label for="pf-${k}">${l}</label><input id="pf-${k}" type="${t}" value="${esc(p[k]||'')}"></div>`).join('')}</div>
  <button class="btn pri wfull" id="pfok">Salvar perfil</button><button class="btn wfull" id="pfhelp" style="margin-top:8px">Como usar o app</button><button class="btn dng wfull" id="pfsair" style="margin-top:8px">Sair da conta</button><button class="btn wfull" id="pfcx" style="margin-top:8px">Fechar</button>`);
  $('pfhelp').onclick=tutorial;$('pfsair').onclick=async()=>{try{['gcalTok','gcalEvs','gcalVolta'].forEach(k=>localStorage.removeItem(k))}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
- $('pfcx').onclick=fechar;$('pfok').onclick=async()=>{const d={};for(const[k]of PERFIL)d[k]=$('pf-'+k).value.trim();cfg={...cfg,perfil:d};iniciais();fechar();try{await put('config/contas',cfg)}catch(e){}}};
+ $('pfcx').onclick=fechar;$('pfok').onclick=async()=>{const d={...(cfg.perfil||{})};for(const[k]of PERFIL)d[k]=$('pf-'+k).value.trim();d.renda=$('pf-renda').value;cfg={...cfg,perfil:d,dizimo:$('pf-dz').value==='1'};render();iniciais();fechar();try{await put('config/contas',cfg)}catch(e){}}};
 
 function formSaldo(c){abrir(`<h2>Saldo inicial · ${cNome(c)}</h2><p class="sm">O saldo que havia na conta antes do primeiro lançamento. Os pagamentos e recebimentos confirmados são somados a ele.</p><div class="f" style="margin-top:10px"><div class="w"><label for="si">Saldo inicial (R$)</label><input id="si" type="number" step="0.01" inputmode="decimal" value="${r2(cfg.saldos?.[c]||0)}"></div></div><button class="btn pri wfull" id="sok">Salvar</button><button class="btn wfull" id="scx" style="margin-top:8px">Cancelar</button>`);
  $('scx').onclick=fechar;$('sok').onclick=async()=>{cfg={...cfg,saldos:{...(cfg.saldos||{}),[c]:r2($('si').value)}};fechar();render();try{await put('config/contas',cfg)}catch(e){}}}
@@ -966,10 +970,23 @@ function telaLogin(modo,msg){$('login').hidden=false;const L=$('lbox');
   else{if(!em||!pw)return m('Informe e-mail e senha.');const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)return m(traduz(error))}
  }catch(e){m('Sem conexão. Tente de novo.')}finally{if($('lgo'))$('lgo').disabled=false}}}
 function traduz(e){const t=String(e.message||e);if(/Invalid login/i.test(t))return'E-mail ou senha incorretos.';if(/not confirmed/i.test(t))return'Confirme seu e-mail pelo link que enviamos antes de entrar.';if(/already registered/i.test(t))return'Esse e-mail já tem conta. Toque em Entrar.';if(/at least 6|Password should/i.test(t))return'A senha precisa ter pelo menos 6 caracteres.';if(/provider is not enabled|Unsupported provider/i.test(t))return'O login com Google ainda está sendo ativado. Use e-mail e senha por enquanto.';if(/rate limit/i.test(t))return'Muitas tentativas. Espere alguns minutos e tente de novo.';return t}
+function cadastro(){$('login').hidden=false;const p=cfg.perfil||{};let rd=p.renda||'',dz=typeof cfg.dizimo==='boolean'?(cfg.dizimo?'1':'0'):'';
+ const opt=(g,v,l,sel)=>`<button type="button" class="btn wfull${sel?' pri':''}" data-g="${g}" data-v="${v}" style="margin-bottom:8px;text-align:left">${l}</button>`;
+ const draw=()=>{$('lbox').innerHTML=`<h1>Complete seu cadastro</h1><p class="sm">Só leva um minuto. Assim o app se ajusta para você.</p>
+ <div class="f" style="margin-top:14px"><div><label for="cdn">Seu nome</label><input id="cdn" value="${esc(p.nome||'')}" autocomplete="name"></div></div>
+ <p style="margin:16px 0 8px;font-weight:700">Como você trabalha?</p>${Object.entries(RENDA).map(([k,l])=>opt('rd',k,l,rd===k)).join('')}
+ <p style="margin:16px 0 4px;font-weight:700">Quer que o app calcule o dízimo?</p><p class="sm" style="margin:0 0 8px">10% de cada entrada, previsto no mesmo dia em que o dinheiro entra.</p>
+ ${opt('dz','1','Sim, calcular o dízimo',dz==='1')}${opt('dz','0','Não calcular',dz==='0')}
+ <p class="msg red" id="cderr"></p><button class="btn pri wfull" id="cdok">Começar a usar</button><button class="lk" id="cdsair" style="display:block;margin:6px auto 0">Sair da conta</button>`;
+  $('lbox').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{p.nome=$('cdn').value;if(b.dataset.g==='rd')rd=b.dataset.v;else dz=b.dataset.v;draw()});
+  $('cdsair').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
+  $('cdok').onclick=async()=>{const nome=$('cdn').value.trim();if(!nome){$('cderr').textContent='Escreva seu nome.';return}if(!rd){$('cderr').textContent='Escolha como você trabalha.';return}if(!dz){$('cderr').textContent='Diga se quer calcular o dízimo.';return}
+   cfg={...cfg,perfil:{...(cfg.perfil||{}),nome,renda:rd},dizimo:dz==='1'};iniciais();$('login').hidden=true;render();try{await put('config/contas',cfg)}catch(e){}if(!cfg.tutorialVisto)tutorial()}};
+ draw()}
 async function entrou(user){if(userId===user.id)return;userId=user.id;$('login').hidden=true;assinar();try{await carregarTudo()}catch(e){erroSalvar(e)}
  if(!cfg.perfil||!cfg.perfil.nome){const nome=user.user_metadata?.nome||'';cfg={...cfg,perfil:{...(cfg.perfil||{}),nome,email:user.email}};iniciais();try{await put('config/contas',cfg)}catch(e){}}
  if(!tarCfg||!tarCfg.lista||!tarCfg.lista.length){if(!(linhas.config||{}).tarefas){tarCfg={lista:[{id:'biblia',tarefa:'Ler a Bíblia',frequencia:'diaria',dias:'',diaMes:null},{id:'oracao',tarefa:'Oração',frequencia:'diaria',dias:'',diaMes:null},{id:'fisica',tarefa:'Atividade física',frequencia:'diaria',dias:'',diaMes:null}]};try{await put('config/tarefas',tarCfg)}catch(e){}}}
- render();if(!cfg.tutorialVisto)tutorial()}
+ render();if(!(cfg.perfil||{}).renda||typeof cfg.dizimo!=='boolean'){cadastro();return}if(!cfg.tutorialVisto)tutorial()}
 sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){telaLogin('nova');return}if(ses&&ses.provider_token){try{localStorage.setItem('gcalTok',JSON.stringify({t:ses.provider_token,exp:Date.now()+55*60000}))}catch(e){}gWin=null;if(localStorage.getItem('gcalVolta')){localStorage.removeItem('gcalVolta');view='ag';agDia=hoje()}setTimeout(()=>{watchAg(true);render()},300)}if(ses&&ses.user)entrou(ses.user)});
 sb.auth.getSession().then(({data})=>{if(data.session&&data.session.user)entrou(data.session.user);else telaLogin('entrar')});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
