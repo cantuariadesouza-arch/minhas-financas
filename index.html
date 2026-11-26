@@ -10,7 +10,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=Nunito:wght@400;600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script>try{const a=JSON.parse(localStorage.getItem('aparencia')||'{}');if(a.tema==='claro')document.documentElement.classList.add('claro');if(a.fonte&&a.fonte!=='figtree')document.documentElement.classList.add('f-'+a.fonte)}catch(e){}</script>
 <style>
 /* VOICE: finanças pessoais de bolso, direto, números em primeiro lugar
    IDEA: o extrato do mês: previsto x realizado, conta por conta
@@ -18,10 +19,11 @@
    COLOUR and TYPE: grafite/branco, verde entra, vermelho sai, laranja previsto; Figtree
    LAYOUT: coluna de celular, abas fixas embaixo, botão + flutuante */
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#111214);--card:light-dark(#ffffff,#1c1d20);--ink:light-dark(#141414,#f1f1ef);--sub:light-dark(#5c5c58,#a9a9a4);--line:light-dark(#e4e3de,#2b2c30);--soft:light-dark(#efeeea,#26272c);--g:light-dark(#178a4a,#3ccf7a);--r:light-dark(#c93434,#ff6b6b);--o:light-dark(#b8650a,#f5a54a);--acc:light-dark(#1f5fd6,#7aa7ff);--nav:light-dark(rgba(255,255,255,.96),rgba(22,23,26,.96))}
+:root{--fonte:Figtree}html.f-nunito{--fonte:Nunito}html.f-atkinson{--fonte:'Atkinson Hyperlegible'}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fonte),system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 .wrap{max-width:560px;margin:0 auto;padding:calc(84px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
 h1{font-size:28px;line-height:1.05;margin:2px 0 0;font-weight:800}
 .sm{color:var(--sub);font-size:14px;margin:0}
@@ -53,14 +55,14 @@ h2{font-size:18px;font-weight:600;margin:0 0 10px}
 .note{font-size:14px;line-height:1.5;margin:0 0 8px;padding-left:12px;border-left:3px solid #e0a100}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .f label{font-size:13px;color:var(--sub);display:block;margin-bottom:4px}.f .w{grid-column:1/-1}
-.btn{height:46px;border-radius:12px;border:0;font:600 16px Figtree,sans-serif;cursor:pointer;padding:0 16px;color:var(--ink);background:var(--soft)}
+.btn{height:46px;border-radius:12px;border:0;font:600 16px var(--fonte),sans-serif;cursor:pointer;padding:0 16px;color:var(--ink);background:var(--soft)}
 .pri{background:var(--g);color:light-dark(#fff,#08210f)}.wfull{width:100%;margin-top:14px}
 .dng{background:transparent;color:var(--r);border:1px solid var(--line)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
-.seg button{height:40px;border:0;border-radius:9px;background:none;color:var(--sub);font:600 14px Figtree,sans-serif;cursor:pointer}
+.seg button{height:40px;border:0;border-radius:9px;background:none;color:var(--sub);font:600 14px var(--fonte),sans-serif;cursor:pointer}
 .seg button.on{background:var(--card);color:var(--ink)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
-.chips button{flex:none;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--card);color:var(--sub);font:500 14px Figtree,sans-serif;padding:0 14px;cursor:pointer}
+.chips button{flex:none;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--card);color:var(--sub);font:500 14px var(--fonte),sans-serif;padding:0 14px;cursor:pointer}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .it{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left}
 .it:last-child{border-bottom:0}
@@ -78,10 +80,10 @@ h2{font-size:18px;font-weight:600;margin:0 0 10px}
 .empty{color:var(--sub);font-size:15px;text-align:center;padding:20px 8px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--nav);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}
 nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
-nav button{background:none;border:0;color:var(--sub);font:500 10.5px Figtree,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;height:54px;justify-content:center;cursor:pointer;border-radius:12px}
+nav button{background:none;border:0;color:var(--sub);font:500 10.5px var(--fonte),sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;height:54px;justify-content:center;cursor:pointer;border-radius:12px}
 nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--g)}
-.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(80px + env(safe-area-inset-bottom));z-index:19;height:52px;border-radius:26px;border:0;background:var(--g);color:light-dark(#fff,#08210f);font:600 16px Figtree,sans-serif;padding:0 20px;cursor:pointer}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(80px + env(safe-area-inset-bottom));z-index:19;height:52px;border-radius:26px;border:0;background:var(--g);color:light-dark(#fff,#08210f);font:600 16px var(--fonte),sans-serif;padding:0 20px;cursor:pointer}
 .ov{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
 .sh{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
 .msg{font-size:14px;margin:8px 0 0;min-height:1.2em}
@@ -98,7 +100,7 @@ nav button.on{color:var(--g)}
 .topo{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .relogio{font-size:40px;font-weight:800;line-height:1}.clima{text-align:right}.clima b{font-size:22px;display:block}.clima a{color:var(--acc);font-size:14px;text-decoration:none}
 .vers{background:light-dark(#1d3b2a,#14241b);color:#eef6ef;border:0}.vers p{margin:0}.vers .vx{font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.45;margin:8px 0 10px}.vers .vr{font-weight:700}.vers small{opacity:.75}
-.mini{background:none;border:1px solid currentColor;border-radius:10px;height:34px;padding:0 12px;font:500 13px Figtree,sans-serif;color:inherit;cursor:pointer;opacity:.85}
+.mini{background:none;border:1px solid currentColor;border-radius:10px;height:34px;padding:0 12px;font:500 13px var(--fonte),sans-serif;color:inherit;cursor:pointer;opacity:.85}
 .seg3{grid-template-columns:repeat(3,1fr)}
 .tk{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:52px}
 .tk:last-child{border-bottom:0}.tk .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-weight:800;color:#fff}
@@ -174,10 +176,38 @@ nav button.on svg{filter:drop-shadow(0 0 6px rgba(62,240,166,.7))}
 .wa{background:linear-gradient(135deg,#25d366,#128c4a)!important;color:#fff!important;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .login{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px calc(40px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgba(4,7,18,.55);backdrop-filter:blur(6px)}
 .lbox{width:100%;max-width:400px;margin:auto 0;background:rgba(14,20,44,.92);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.lbox h1{font-size:30px;margin:0 0 4px}.lbox .f{grid-template-columns:1fr}.lk{background:none;border:0;color:var(--acc);font:500 14px Figtree,sans-serif;cursor:pointer;padding:8px 0}
+.lbox h1{font-size:30px;margin:0 0 4px}.lbox .f{grid-template-columns:1fr}.lk{background:none;border:0;color:var(--acc);font:500 14px var(--fonte),sans-serif;cursor:pointer;padding:8px 0}
 .gbtn{background:#fff!important;color:#1f1f1f!important;border:0!important;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}
 .tut li{margin:0 0 10px;line-height:1.5}.tut b{color:#7cf0c6}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
+
+/* modo claro */
+html.claro{color-scheme:light;--bg:#eef2f8;--card:rgba(255,255,255,.88);--ink:#111a33;--sub:#56617d;--line:rgba(20,40,90,.13);--soft:rgba(10,20,50,.05);--g:#0d8f55;--r:#d1304f;--o:#b5620a;--acc:#1f5fd6;--nav:rgba(255,255,255,.94)}
+html.claro body{background:#eef2f8}
+html.claro body::before{opacity:.35}html.claro body::after{opacity:.5}
+html.claro h1{background:linear-gradient(90deg,#14213d,#1f5fd6 55%,#7a3fd1);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.claro .relogio{background:linear-gradient(90deg,#1f5fd6,#7a3fd1);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.claro .card,html.claro .k{box-shadow:0 6px 20px rgba(20,40,90,.08)}html.claro .k{background:rgba(255,255,255,.8)}
+html.claro select,html.claro input{background:#fff;color:var(--ink)}html.claro select option{background:#fff;color:#111a33}
+html.claro .btn{background:#fff;color:var(--ink)}html.claro .pri,html.claro .fab{background:linear-gradient(135deg,#1fcf8c,#1aa6e0);color:#04121f}
+html.claro .seg,html.claro .chips{background:rgba(10,20,50,.06)}html.claro .seg button.on{background:#fff;color:#111a33;box-shadow:0 2px 8px rgba(20,40,90,.12)}
+html.claro nav button.on{color:#0d8f55;text-shadow:none}html.claro nav button.on svg{filter:none}
+html.claro .sh{background:rgba(255,255,255,.97)}html.claro .ov{background:rgba(20,30,60,.35)}
+html.claro .tbar{background:rgba(255,255,255,.9)}html.claro .rf{background:#fff;color:#0d8f55}
+html.claro .login{background:rgba(220,228,245,.7)}html.claro .lbox{background:rgba(255,255,255,.97);box-shadow:0 20px 60px rgba(20,40,90,.18)}
+html.claro .hero.grn,html.claro #liq{text-shadow:none}html.claro .bar{background:rgba(10,20,50,.08)}html.claro .bar i,html.claro .hist .t i{box-shadow:none}
+html.claro .vers{background:linear-gradient(135deg,#d8f3ea,#dfe4fb)!important;border-color:rgba(20,120,100,.2)!important}
+html.claro .cCur{background:linear-gradient(135deg,#dbe8ff,#d3f1fb)!important;border-color:rgba(31,95,214,.18)!important}
+html.claro .cHis{background:linear-gradient(135deg,#fde8d4,#fbdcdc)!important;border-color:rgba(200,100,40,.2)!important}
+html.claro .cAg,html.claro #v-ag .card{background:linear-gradient(135deg,#e9e0ff,#f2ecff)!important;border-color:rgba(122,63,209,.2)!important}
+html.claro #v-ag .prox{background:rgba(122,63,209,.07)!important}html.claro #v-ag .dia{border-color:rgba(122,63,209,.45)!important;box-shadow:0 0 18px rgba(122,63,209,.15)!important}
+html.claro #t-com .card,html.claro #t-com .k{background:linear-gradient(135deg,#ffecc9,#fde2c4)!important;border-color:rgba(200,130,20,.22)!important}
+html.claro #t-des .card,html.claro #t-des .k{background:linear-gradient(135deg,#dcf5e3,#edf7d2)!important;border-color:rgba(40,150,80,.22)!important}
+html.claro .cCur .sm,html.claro .cHis .sm,html.claro .cAg .sm,html.claro #v-ag .sm,html.claro #t-des .sm,html.claro #t-com .sm,html.claro #t-des .k p,html.claro #t-com .k p{color:var(--sub)}
+html.claro .dbk{background:rgba(10,20,50,.04)}
+.fopt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.fopt.on{border:2px solid var(--acc)}.fopt b{display:block;font-size:20px}.fopt span{font-size:14px;color:var(--sub)}
+.cor{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}.cor.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
 </style>
 </head>
 <body>
@@ -237,6 +267,7 @@ nav button.on svg{filter:drop-shadow(0 0 6px rgba(62,240,166,.7))}
   <section id="v-con" hidden>
     <div class="card"><p class="sm">Saldo total</p><p class="hero" id="cst">-</p></div>
     <div id="clist"></div>
+    <button class="btn" id="cger" style="width:100%;margin-bottom:10px">Gerenciar minhas contas (adicionar, editar nome e cor)</button>
     <button class="btn pri" id="btr" style="width:100%">Transferir entre contas</button>
     <div class="card" style="margin-top:12px"><div class="row" style="border:0;padding:0 0 8px"><h2 style="margin:0">Cartões de crédito</h2><button class="btn" id="ccad" style="height:36px;font-size:14px">+ Cartão</button></div><div id="ccards"></div></div>
     <div class="card" style="margin-top:12px"><h2>Movimentos do mês</h2><div id="cmov"></div></div>
@@ -397,7 +428,12 @@ const addMes=(k,n)=>{let[y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y+
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dBR=d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d.slice(8)+'/'+d.slice(5,7):'';
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-const CONTAS=[['carteira','Carteira','#1b8a4c','#ffffff','linear-gradient(135deg,#22b863 0%,#0e6b38 60%,#0a4a28 100%)'],['itau','Itaú','#ec7000','#ffffff','linear-gradient(135deg,#ff9a1f 0%,#ec7000 50%,#b34d00 100%)'],['santander','Santander','#ec0000','#ffffff','linear-gradient(135deg,#ff4040 0%,#d90000 50%,#8a0000 100%)'],['mp','Mercado Pago','#009ee3','#ffffff','linear-gradient(135deg,#3fd0ff 0%,#009ee3 50%,#00609e 100%)']];
+const CONTAS_LEG=[['carteira','Carteira','#1b8a4c','#ffffff','linear-gradient(135deg,#22b863 0%,#0e6b38 60%,#0a4a28 100%)'],['itau','Itaú','#ec7000','#ffffff','linear-gradient(135deg,#ff9a1f 0%,#ec7000 50%,#b34d00 100%)'],['santander','Santander','#ec0000','#ffffff','linear-gradient(135deg,#ff4040 0%,#d90000 50%,#8a0000 100%)'],['mp','Mercado Pago','#009ee3','#ffffff','linear-gradient(135deg,#3fd0ff 0%,#009ee3 50%,#00609e 100%)']];
+let CONTAS=CONTAS_LEG.slice(0,1);
+const BCORES=[['Verde','#1b8a4c'],['Roxo (Nubank)','#8a05be'],['Laranja (Itaú, Inter)','#ec7000'],['Vermelho (Santander, Bradesco)','#cc0000'],['Azul claro (Mercado Pago)','#009ee3'],['Azul (Caixa)','#1f4fd1'],['Amarelo (Banco do Brasil)','#e0b100'],['Preto (C6)','#2a2a30'],['Verde-água (PicPay)','#11c76f'],['Rosa','#e0407b'],['Cinza','#6b7280']];
+function listaContas(){if(Array.isArray(cfg.contasLista))return cfg.contasLista;const usa=new Set(Object.values(lanc).flatMap(x=>[x.conta,x.destino]).concat(Object.keys(cfg.saldos||{}),Object.keys(cfg.bancos||{})));
+ const antigo=(window.__criado||'9')<'2026-11-26T22:00';return CONTAS_LEG.filter(c=>antigo||c[0]==='carteira'||usa.has(c[0])).map(c=>({id:c[0],nome:c[1],cor:c[2]}))}
+function syncContas(){CONTAS=listaContas().map(c=>{const L=CONTAS_LEG.find(x=>x[0]===c.id&&x[2]===c.cor);return[c.id,c.nome,c.cor,'#ffffff',L?L[4]:ccGrad(c.cor)]});if(!CONTAS.length)CONTAS=CONTAS_LEG.slice(0,1)}
 const cNome=id=>(CONTAS.find(c=>c[0]===id)||[,'—'])[1];
 const TIPOS={receita:['Receita','+','#178a4a'],despesa:['Despesa fixa','D','#c93434'],gasto:['Gasto','G','#e0782a'],investimento:['Investimento','I','#3b6fd8'],transferencia:['Transferência','⇄','#7a7a80'],dizimo:['Dízimo','10%','#b8860b']};
 const ORIG=['Salário','Aposentadoria / pensão','Bonificação','Serviços / freelance','Recebido de pessoas','Lives / internet','Vendas (produto ou serviço)','Outros'];
@@ -428,7 +464,7 @@ const cartao=id=>cartoes().find(c=>c.id===id);
 function faturaDe(c,data){const d=+data.slice(8,10),m=data.slice(0,7),fm=d>=+c.fecha?addMes(m,1):m;return +c.vence<=+c.fecha?addMes(fm,1):fm}
 const fatPaga=(cid,m)=>lanc['fat-'+cid+'-'+m]?.status==='realizado';
 const CCORES=[['Roxo','#8a05be'],['Preto','#2a2a30'],['Azul','#1f4fd1'],['Laranja','#ec7000'],['Vermelho','#cc0000'],['Verde','#0e8a4c'],['Dourado','#b8860b'],['Cinza','#6b7280']];
-const ccGrad=c=>`linear-gradient(135deg,${c} 0%,color-mix(in srgb,${c} 70%,#000) 60%,color-mix(in srgb,${c} 40%,#000) 100%)`;
+function ccGrad(c){return `linear-gradient(135deg,${c} 0%,color-mix(in srgb,${c} 70%,#000) 60%,color-mix(in srgb,${c} 40%,#000) 100%)`}
 function usoCartao(cid){return r2(Object.values(lanc).filter(x=>x.cartao===cid&&!fatPaga(cid,x.mes)).reduce((s,x)=>s+(+x.valor||0),0))}
 const SAI=t=>t==='despesa'||t==='gasto'||t==='investimento'||t==='dizimo';
 const dzOn=()=>cfg.dizimo!==false;
@@ -472,7 +508,7 @@ const saldoTotal=()=>r2(CONTAS.reduce((s,c)=>s+saldo(c[0]),0));
 function listaMeses(){const s=new Set(Object.keys(meses).filter(okMes));for(const x of Object.values(lanc))if(okMes(x.mes))s.add(x.mes);
  const h=hoje().slice(0,7);s.add(h);s.add(addMes(h,1));for(const k of Object.keys(meses))if(okMes(k))s.add(addMes(k,1));return[...s].sort()}
 
-function render(){
+function render(){syncContas();
  const ms=listaMeses();if(!M||!ms.includes(M))M=hoje().slice(0,7);
  $('mes').innerHTML=ms.slice().reverse().map(k=>`<option value="${k}"${k===M?' selected':''}>${nomeMes(k)}</option>`).join('');
  const T={ini:['Visão geral','Minhas finanças'],lan:['Previsto e realizado','Lançamentos'],con:['Bancos e carteira','Contas'],ag:['Compromissos e contas','Agenda'],tar:['Rotina, metas e compras','Tarefas'],sal:['Demonstrativo salarial','Salário']}[view];
@@ -829,8 +865,8 @@ $('pfb').onclick=()=>{const p=cfg.perfil||{};abrir(`<h2>Meu perfil</h2><p class=
  <div class="w"><label for="pf-bn">Aposentadoria ou pensão</label><select id="pf-bn">${Object.entries(BENEF).map(([k,l])=>`<option value="${k}"${benef()===k?' selected':''}>${l}</option>`).join('')}</select></div>
  <div class="w"><label for="pf-dz">Calcular dízimo (10% das entradas)</label><select id="pf-dz"><option value="1"${dzOn()?' selected':''}>Sim, calcular o dízimo</option><option value="0"${dzOn()?'':' selected'}>Não calcular</option></select></div>
  ${PERFIL.map(([k,l,t])=>`<div class="w"><label for="pf-${k}">${l}</label><input id="pf-${k}" type="${t}" value="${esc(p[k]||'')}"></div>`).join('')}</div>
- <button class="btn pri wfull" id="pfok">Salvar perfil</button>${window.__email==='cantuariadesouza@gmail.com'?'<button class="btn wfull" id="pfadm" style="margin-top:8px">Cadastros no app (administrador)</button>':''}<button class="btn wfull" id="pfhelp" style="margin-top:8px">Como usar o app</button><button class="btn dng wfull" id="pfsair" style="margin-top:8px">Sair da conta</button><button class="btn wfull" id="pfcx" style="margin-top:8px">Fechar</button>`);
- $('pfhelp').onclick=tutorial;if($('pfadm'))$('pfadm').onclick=cadastrosAdm;$('pfsair').onclick=async()=>{try{['gcalTok','gcalEvs','gcalVolta'].forEach(k=>localStorage.removeItem(k))}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
+ <button class="btn pri wfull" id="pfok">Salvar perfil</button>${window.__email==='cantuariadesouza@gmail.com'?'<button class="btn wfull" id="pfadm" style="margin-top:8px">Cadastros no app (administrador)</button>':''}<button class="btn wfull" id="pfap" style="margin-top:8px">Aparência (modo claro/escuro e letra)</button><button class="btn wfull" id="pfhelp" style="margin-top:8px">Como usar o app</button><button class="btn dng wfull" id="pfsair" style="margin-top:8px">Sair da conta</button><button class="btn wfull" id="pfcx" style="margin-top:8px">Fechar</button>`);
+ $('pfhelp').onclick=tutorial;$('pfap').onclick=aparencia;if($('pfadm'))$('pfadm').onclick=cadastrosAdm;$('pfsair').onclick=async()=>{try{['gcalTok','gcalEvs','gcalVolta'].forEach(k=>localStorage.removeItem(k))}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
  $('pfcx').onclick=fechar;$('pfok').onclick=async()=>{const d={...(cfg.perfil||{})};for(const[k]of PERFIL)d[k]=$('pf-'+k).value.trim();d.renda=$('pf-renda').value;d.beneficio=$('pf-bn').value;cfg={...cfg,perfil:d,dizimo:$('pf-dz').value==='1'};render();iniciais();fechar();try{await put('config/contas',cfg)}catch(e){}}};
 
 function formSaldo(c){abrir(`<h2>Saldo inicial · ${cNome(c)}</h2><p class="sm">O saldo que havia na conta antes do primeiro lançamento. Os pagamentos e recebimentos confirmados são somados a ele.</p><div class="f" style="margin-top:10px"><div class="w"><label for="si">Saldo inicial (R$)</label><input id="si" type="number" step="0.01" inputmode="decimal" value="${r2(cfg.saldos?.[c]||0)}"></div></div><button class="btn pri wfull" id="sok">Salvar</button><button class="btn wfull" id="scx" style="margin-top:8px">Cancelar</button>`);
@@ -931,6 +967,41 @@ function formCartao(c){const n=!c;c=c||{nome:'',cor:'#8a05be',limite:'',fecha:3,
 $('ccad').onclick=()=>formCartao();
 $('ccards').onclick=e=>{const b=e.target.closest('[data-cc]');if(b)verFatura(b.dataset.cc,M)};
 
+
+/* contas do usuário */
+async function salvarContas(l){cfg={...cfg,contasLista:l};render();try{await put('config/contas',cfg)}catch(e){}}
+function gerContas(){const l=listaContas();abrir(`<h2>Minhas contas</h2><p class="sm">Cadastre os bancos e carteiras que você usa. Toque numa conta para mudar o nome ou a cor.</p>
+ <div style="margin:12px 0">${l.map(c=>`<button class="btn wfull" data-ce="${esc(c.id)}" style="margin-bottom:8px;display:flex;align-items:center;gap:10px;justify-content:flex-start"><span style="width:18px;height:18px;border-radius:50%;background:${esc(c.cor)};flex:none"></span>${esc(c.nome)}</button>`).join('')}</div>
+ <button class="btn pri wfull" id="cenova">+ Nova conta</button><button class="btn wfull" id="cecx" style="margin-top:8px">Fechar</button>`);
+ $('cecx').onclick=fechar;$('cenova').onclick=()=>formConta();$('sh').querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>formConta(l.find(c=>c.id===b.dataset.ce)))}
+function formConta(c){const n=!c;c=c||{nome:'',cor:'#8a05be'};let cor=c.cor;
+ const draw=()=>{abrir(`<h2>${n?'Nova conta':'Editar conta'}</h2><div class="f"><div class="w"><label for="cen">Nome</label><input id="cen" value="${esc(c.nome)}" placeholder="Nubank, Caixa, Poupança..."></div></div>
+ <p class="sm" style="margin:12px 0 8px">Cor do cartão</p><div style="display:flex;flex-wrap:wrap;gap:10px">${BCORES.map(([l,v])=>`<button class="cor${v===cor?' on':''}" data-cor="${v}" title="${l}" aria-label="${l}" style="background:${v}"></button>`).join('')}<label class="cor" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden" title="Outra cor"><input type="color" id="cecor" value="${esc(cor)}" style="opacity:0;position:absolute;inset:0;height:100%"></label></div>
+ <div class="bank" style="--bk:${cor};--bkg:${ccGrad(cor)};min-height:110px;margin-top:14px;cursor:default"><div class="bt"><span id="cepv">${esc(c.nome||'Nome da conta')}</span><span class="chip"></span></div><p class="bl">Prévia</p></div>
+ <p class="msg red" id="ceerr"></p><button class="btn pri wfull" id="ceok">Salvar</button>${n?'':'<button class="btn dng wfull" id="cedl" style="margin-top:8px">Excluir conta</button>'}<button class="btn wfull" id="cecx2" style="margin-top:8px">Voltar</button>`);
+  $('cen').oninput=e=>{c.nome=e.target.value;$('cepv').textContent=c.nome||'Nome da conta'};
+  $('sh').querySelectorAll('[data-cor]').forEach(b=>b.onclick=()=>{cor=b.dataset.cor;draw()});$('cecor').onchange=e=>{cor=e.target.value;draw()};
+  $('cecx2').onclick=gerContas;
+  $('ceok').onclick=async()=>{const nome=$('cen').value.trim();if(!nome){$('ceerr').textContent='Dê um nome à conta.';return}const l=listaContas().slice();
+   if(n)l.push({id:'c'+uid(),nome,cor});else{const i=l.findIndex(x=>x.id===c.id);l[i]={...l[i],nome,cor}}fechar();await salvarContas(l)};
+  if($('cedl'))$('cedl').onclick=async e=>{const t=e.target,usa=Object.values(lanc).some(x=>x.conta===c.id||x.destino===c.id);
+   if(usa){$('ceerr').textContent='Esta conta tem movimentos. Para não perder o histórico, ela não pode ser excluída. Você pode mudar o nome dela.';return}
+   if(listaContas().length<=1){$('ceerr').textContent='Você precisa ter pelo menos uma conta.';return}
+   if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Toque de novo para excluir';return}fechar();await salvarContas(listaContas().filter(x=>x.id!==c.id))}};
+ draw()}
+$('cger').onclick=gerContas;
+
+/* aparência */
+function aplicarAparencia(a){const h=document.documentElement;h.classList.toggle('claro',a.tema==='claro');h.classList.remove('f-nunito','f-atkinson');if(a.fonte&&a.fonte!=='figtree')h.classList.add('f-'+a.fonte);try{localStorage.setItem('aparencia',JSON.stringify(a))}catch(e){}}
+const FONTES=[['figtree','Moderna','Figtree'],['nunito','Arredondada','Nunito'],['atkinson','Fácil de ler','Atkinson Hyperlegible']];
+function aparencia(){const a={tema:'escuro',fonte:'figtree',...(cfg.aparencia||{})};
+ abrir(`<h2>Aparência</h2><p class="sm" style="margin-bottom:8px">Modo</p><div class="seg" style="margin-bottom:16px"><button data-tm="escuro" class="${a.tema!=='claro'?'on':''}">Escuro</button><button data-tm="claro" class="${a.tema==='claro'?'on':''}">Claro</button></div>
+ <p class="sm" style="margin-bottom:8px">Letra</p>${FONTES.map(([k,l,f])=>`<button class="fopt${a.fonte===k?' on':''}" data-fn="${k}" style="font-family:'${f}',sans-serif"><b>${l}</b><span>Saldo total R$ 1.234,56 · Agenda de hoje</span></button>`).join('')}
+ <button class="btn wfull" id="apcx">Pronto</button>`);
+ const salva=async()=>{cfg={...cfg,aparencia:a};aplicarAparencia(a);try{await put('config/contas',cfg)}catch(e){}};
+ $('sh').querySelectorAll('[data-tm]').forEach(b=>b.onclick=async()=>{a.tema=b.dataset.tm;await salva();aparencia()});
+ $('sh').querySelectorAll('[data-fn]').forEach(b=>b.onclick=async()=>{a.fonte=b.dataset.fn;await salva();aparencia()});$('apcx').onclick=fechar}
+
 /* aposentadoria e pensão */
 function rBen(){const l=beneficios(),tot=r2(l.reduce((s,b)=>s+calcBen(b).lq,0)),id=idade();
  $('bliq').textContent=R(tot);$('binfo').textContent=(l.length?l.length+(l.length>1?' benefícios':' benefício'):'Nenhum benefício cadastrado ainda')+(id?' · '+id+' anos'+(id>=65?' (tem isenção extra no IR)':''):' · informe sua data de nascimento no perfil');
@@ -992,7 +1063,7 @@ function tutorial(){abrir(`<div class="tut"><h2>Como usar o Minhas finanças</h2
 <li><b>+ Lançar</b>: cadastre contas, gastos, investimentos e receitas. Tudo entra como <b>previsto</b>.</li>
 <li>Quando pagar ou receber, toque no item e escolha o banco: <b>Paguei</b> ou <b>Recebi</b>. O saldo do banco muda sozinho.</li>
 <li><b>Lançamentos</b>: escolha na caixa o que quer ver (despesas, gastos, dízimo...) e o mês lá em cima.</li>
-<li><b>Contas</b>: seus bancos e a carteira. Toque num banco para ver o extrato, cadastrar a agência, a conta e o Pix e compartilhar pelo WhatsApp. Comece em <b>Ajustar saldo inicial</b>.</li>
+<li><b>Contas</b>: seus bancos e a carteira. Toque num banco para ver o extrato, cadastrar a agência, a conta e o Pix e compartilhar pelo WhatsApp. Comece em <b>Ajustar saldo inicial</b>. Em <b>Gerenciar minhas contas</b> você cria, renomeia e muda a cor dos seus bancos.</li>
 <li><b>Tarefas</b>: sua rotina para marcar, suas <b>metas</b> e as <b>listas de compras</b>.</li>
 <li><b>Agenda</b>: seus compromissos e os vencimentos das contas.</li>
 <li><b>Salário</b>: lance seu holerite (salário, descontos, vale) e o app calcula o líquido, o INSS e o IR. Se você é <b>MEI, tem empresa ou é autônomo</b>, essa aba vira <b>Negócio</b>: mostra o faturamento e já lança as guias (DAS, INSS, carnê-leão).</li>
@@ -1038,10 +1109,10 @@ function cadastro(){$('login').hidden=false;const p=cfg.perfil||{};let rd=p.rend
   $('cdok').onclick=async()=>{const nome=$('cdn').value.trim();if(!nome){$('cderr').textContent='Escreva seu nome.';return}const nasc=$('cdb').value;if(!nasc){$('cderr').textContent='Informe sua data de nascimento.';return}if(!rd){$('cderr').textContent='Escolha como você trabalha.';return}if(!bn){$('cderr').textContent='Diga se recebe aposentadoria ou pensão.';return}if(!dz){$('cderr').textContent='Diga se quer calcular o dízimo.';return}
    cfg={...cfg,perfil:{...(cfg.perfil||{}),nome,nascimento:nasc,renda:rd,beneficio:bn},dizimo:dz==='1'};iniciais();$('login').hidden=true;if(bn!=='nao'&&!beneficios().length){view='sal';benSeg=true}render();try{await put('config/contas',cfg)}catch(e){}if(!cfg.tutorialVisto)tutorial()}};
  draw()}
-async function entrou(user){if(userId===user.id)return;userId=user.id;window.__email=String(user.email||'').toLowerCase();$('login').hidden=true;assinar();try{await carregarTudo()}catch(e){erroSalvar(e)}
+async function entrou(user){if(userId===user.id)return;userId=user.id;window.__email=String(user.email||'').toLowerCase();window.__criado=String(user.created_at||'');$('login').hidden=true;assinar();try{await carregarTudo()}catch(e){erroSalvar(e)}
  if(!cfg.perfil||!cfg.perfil.nome){const nome=user.user_metadata?.nome||'';cfg={...cfg,perfil:{...(cfg.perfil||{}),nome,email:user.email}};iniciais();try{await put('config/contas',cfg)}catch(e){}}
  if(!tarCfg||!tarCfg.lista||!tarCfg.lista.length){if(!(linhas.config||{}).tarefas){tarCfg={lista:[{id:'biblia',tarefa:'Ler a Bíblia',frequencia:'diaria',dias:'',diaMes:null},{id:'oracao',tarefa:'Oração',frequencia:'diaria',dias:'',diaMes:null},{id:'fisica',tarefa:'Atividade física',frequencia:'diaria',dias:'',diaMes:null}]};try{await put('config/tarefas',tarCfg)}catch(e){}}}
- render();{const pp=cfg.perfil||{};if(!pp.renda||!pp.nascimento||!pp.beneficio||typeof cfg.dizimo!=='boolean'){cadastro();return}}if(!cfg.tutorialVisto)tutorial()}
+ if(cfg.aparencia)aplicarAparencia(cfg.aparencia);render();{const pp=cfg.perfil||{};if(!pp.renda||!pp.nascimento||!pp.beneficio||typeof cfg.dizimo!=='boolean'){cadastro();return}}if(!cfg.tutorialVisto)tutorial()}
 sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){telaLogin('nova');return}if(ses&&ses.provider_token){try{localStorage.setItem('gcalTok',JSON.stringify({t:ses.provider_token,exp:Date.now()+55*60000}))}catch(e){}gWin=null;if(localStorage.getItem('gcalVolta')){localStorage.removeItem('gcalVolta');view='ag';agDia=hoje()}setTimeout(()=>{watchAg(true);render()},300)}if(ses&&ses.user)entrou(ses.user)});
 sb.auth.getSession().then(({data})=>{if(data.session&&data.session.user)entrou(data.session.user);else telaLogin('entrar')});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
