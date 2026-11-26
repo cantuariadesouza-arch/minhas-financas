@@ -285,6 +285,13 @@ nav button.on svg{filter:drop-shadow(0 0 6px rgba(62,240,166,.7))}
     <p class="sm" style="font-size:13px">Cores: <span style="color:#e24646">●</span> contas · <span style="color:#3b82f6">●</span> aniversário · <span style="color:#e0b100">●</span> igreja · <span style="color:#f08a24">●</span> evento da igreja · <span style="color:#22a85a">●</span> fora da igreja</p>
   </section>
 
+  <div class="seg" id="sbseg" hidden><button id="sb1" class="on">Salário</button><button id="sb2">Aposentadoria</button></div>
+  <section id="v-ben" hidden>
+    <div class="card"><p class="sm" style="margin:0">Você recebe por mês (líquido)</p><p class="hero grn" id="bliq">-</p><p class="sm" id="binfo" style="margin:0"></p></div>
+    <div id="blist"></div>
+    <button class="btn pri" id="bnovo" style="width:100%">+ Adicionar aposentadoria ou pensão</button>
+    <p class="sm" style="margin-top:12px">O app desconta consignado, cartão (RMC/RCC), outros descontos e o Imposto de Renda. Quem tem 65 anos ou mais tem uma parte extra isenta (R$ 1.903,98). O valor líquido entra todo mês como receita prevista, no dia do pagamento. O 13º do INSS não está incluído: lance-o como receita quando sair.</p>
+  </section>
   <section id="v-sal" hidden>
     <button class="lk" id="strenda" style="margin:-4px 0 8px">Não é CLT? Mudar para MEI, empresa ou autônomo ›</button>
     <div class="seg"><button id="sg1" class="on">Holerite</button><button id="sg2">Lançar holerite</button></div>
@@ -393,9 +400,15 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 const CONTAS=[['carteira','Carteira','#1b8a4c','#ffffff','linear-gradient(135deg,#22b863 0%,#0e6b38 60%,#0a4a28 100%)'],['itau','Itaú','#ec7000','#ffffff','linear-gradient(135deg,#ff9a1f 0%,#ec7000 50%,#b34d00 100%)'],['santander','Santander','#ec0000','#ffffff','linear-gradient(135deg,#ff4040 0%,#d90000 50%,#8a0000 100%)'],['mp','Mercado Pago','#009ee3','#ffffff','linear-gradient(135deg,#3fd0ff 0%,#009ee3 50%,#00609e 100%)']];
 const cNome=id=>(CONTAS.find(c=>c[0]===id)||[,'—'])[1];
 const TIPOS={receita:['Receita','+','#178a4a'],despesa:['Despesa fixa','D','#c93434'],gasto:['Gasto','G','#e0782a'],investimento:['Investimento','I','#3b6fd8'],transferencia:['Transferência','⇄','#7a7a80'],dizimo:['Dízimo','10%','#b8860b']};
-const ORIG=['Salário','Bonificação','Serviços / freelance','Recebido de pessoas','Lives / internet','Vendas (produto ou serviço)','Outros'];
+const ORIG=['Salário','Aposentadoria / pensão','Bonificação','Serviços / freelance','Recebido de pessoas','Lives / internet','Vendas (produto ou serviço)','Outros'];
 TIPOS.fatura=['Fatura do cartão','▭','#8b5cf6'];
-const RENDA={clt:'CLT (carteira assinada)',mei:'MEI (microempreendedor)',simples:'Empresa no Simples Nacional',autonomo:'Autônomo (pessoa física)'};
+const RENDA={clt:'CLT (carteira assinada)',mei:'MEI (microempreendedor)',simples:'Empresa no Simples Nacional',autonomo:'Autônomo (pessoa física)',nenhum:'Não trabalho (só aposentadoria, pensão ou outra renda)'};
+const BENEF={nao:'Não recebo',apos:'Sim, aposentadoria',pens:'Sim, pensão',ambos:'Sim, aposentadoria e pensão'};
+const benef=()=>(cfg.perfil||{}).beneficio||'nao';
+const temBen=()=>benef()!=='nao'||renda()==='nenhum';
+const beneficios=()=>cfg.beneficios||[];
+function idade(){const n=(cfg.perfil||{}).nascimento;if(!n)return 0;const d=new Date(n+'T12:00:00'),h=new Date();let a=h.getFullYear()-d.getFullYear();if(h.getMonth()<d.getMonth()||(h.getMonth()===d.getMonth()&&h.getDate()<d.getDate()))a--;return a}
+function calcBen(b){const n=k=>Math.max(0,+b[k]||0),br=n('bruto'),isen=idade()>=65?1903.98:0,ir=b.semIR?0:irrf(Math.max(0,br-isen),0,0),prev=r2(br*n('prevPct')/100),dt=r2(ir+prev+n('consignado')+n('cartao')+n('outros'));return{br,isen,ir,prev,dt,lq:r2(br-dt)}}
 const renda=()=>(cfg.perfil||{}).renda||'clt';
 const SMIN=1621,TETO=8475.55,LIMMEI=81000;
 const DASMEI={comercio:[82.05,'Comércio ou indústria'],servicos:[86.05,'Serviços'],ambos:[87.05,'Comércio e serviços']};
@@ -421,7 +434,7 @@ const SAI=t=>t==='despesa'||t==='gasto'||t==='investimento'||t==='dizimo';
 const dzOn=()=>cfg.dizimo!==false;
 const temDz=x=>dzOn()&&x.tipo==='receita'&&(x.virtual?!(cfg.semDizimo||{})[x.id]:x.dizimo!==false);
 const PADRAO={empresa:'',base:0,reajuste:0,ajuda:0,emprestimo:0,vale:0,convenio:0,consignado:0,outros:0,salAnterior:0,mesesRetro:0,dependentes:0};
-let agDia=null,evs=[],agSt='',agWin=null,agUnsub=null,mcp=null,meses={},lanc={},cfg={saldos:{}},db=null,M=null,view='ini',filtro='todos',sel=null,segAj=false;
+let benSeg=false,agDia=null,evs=[],agSt='',agWin=null,agUnsub=null,mcp=null,meses={},lanc={},cfg={saldos:{}},db=null,M=null,view='ini',filtro='todos',sel=null,segAj=false;
 
 function inss(s){const f=[[1621,.075],[2902.84,.09],[4354.27,.12],[8475.55,.14]];let t=0,a=0;for(const[l,q]of f){if(s>a){t+=(Math.min(s,l)-a)*q;a=l}}return r2(t)}
 function irrf(trib,ins,dep){const b=trib-Math.max(ins+dep*189.59,607.2);let i=0;
@@ -440,6 +453,7 @@ function itens(m){
  const comp=addMes(m,-1);
  if(meses[comp]&&!lanc['sal-liq-'+comp])out.push({id:'sal-liq-'+comp,virtual:1,origem:'salario',tipo:'receita',desc:'Salário líquido ('+nomeMes(comp,1)+')',cat:'Salário',valor:calc(meses[comp]).lq,mes:m,status:'previsto',data:m+'-'+String(cfg.diaLiq||5).padStart(2,'0'),dizimo:true});
  if(meses[m]&&!lanc['sal-vale-'+m]&&calc(meses[m]).vale>0)out.push({id:'sal-vale-'+m,virtual:1,origem:'salario',tipo:'receita',desc:'Adiantamento / vale ('+nomeMes(m,1)+')',cat:'Salário',valor:calc(meses[m]).vale,mes:m,status:'previsto',data:m+'-'+String(cfg.diaVale||20).padStart(2,'0'),dizimo:true});
+ for(const b of beneficios()){const id='ben-'+b.id+'-'+m;if(lanc[id]||(b.inicio&&m<b.inicio))continue;const c=calcBen(b);if(c.lq>0)out.push({id,virtual:1,origem:'beneficio',tipo:'receita',desc:(b.tipo||'Aposentadoria')+(b.fonte?' · '+b.fonte:''),cat:'Aposentadoria / pensão',valor:c.lq,mes:m,status:'previsto',data:m+'-'+pad2(Math.min(28,+b.dia||25)),dizimo:b.dizimo!==false})}
  for(const[k,d,v,dt]of guias(m)){const id='guia-'+k+'-'+m;if(!lanc[id]&&v>0)out.push({id,virtual:1,origem:'guia',tipo:'despesa',desc:d,cat:'Impostos e guias',valor:v,mes:m,status:'previsto',data:dt})}
  for(const c of cartoes()){const id='fat-'+c.id+'-'+m;if(lanc[id])continue;const v=r2(out.filter(x=>x.cartao===c.id).reduce((s,x)=>s+(+x.valor||0),0));if(v>0)out.push({id,virtual:1,origem:'fatura',tipo:'fatura',cartao:c.id,desc:'Fatura '+c.nome,cat:'Cartão de crédito',valor:v,mes:m,status:'previsto',data:m+'-'+pad2(c.vence)})}
  for(const r of out.filter(temDz)){const id='dz-'+r.id;if(lanc[id])continue;const v=r2((+r.valor||0)*.1);if(v>0)out.push({id,virtual:1,origem:'dizimo',ref:r.id,tipo:'dizimo',desc:'Dízimo · '+r.desc,cat:'Dízimo (10%)',valor:v,mes:m,status:'previsto',data:r.data})}
@@ -463,12 +477,14 @@ function render(){
  $('mes').innerHTML=ms.slice().reverse().map(k=>`<option value="${k}"${k===M?' selected':''}>${nomeMes(k)}</option>`).join('');
  const T={ini:['Visão geral','Minhas finanças'],lan:['Previsto e realizado','Lançamentos'],con:['Bancos e carteira','Contas'],ag:['Compromissos e contas','Agenda'],tar:['Rotina, metas e compras','Tarefas'],sal:['Demonstrativo salarial','Salário']}[view];
  $('sub').textContent=T[0];$('tit').textContent=T[1];
- const neg=renda()!=='clt';if(view==='sal'&&neg){$('sub').textContent='Faturamento e guias';$('tit').textContent='Negócio'}
- for(const v of['ini','lan','con','tar','ag','sal'])$('v-'+v).hidden=v!==view||(v==='sal'&&neg);$('v-neg').hidden=!(view==='sal'&&neg);
- {const nb=document.querySelector('nav button[data-v=sal]');if(nb)nb.lastChild.textContent=neg?'Negócio':'Salário'}
+ const so=renda()==='nenhum',tb=temBen(),neg=!so&&renda()!=='clt',showBen=view==='sal'&&(so||(tb&&benSeg)),trab=view==='sal'&&!showBen;
+ if(view==='sal'){if(showBen){$('sub').textContent='Aposentadoria e pensão';$('tit').textContent=so?'Benefício':'Aposentadoria'}else if(neg){$('sub').textContent='Faturamento e guias';$('tit').textContent='Negócio'}}
+ for(const v of['ini','lan','con','tar','ag'])$('v-'+v).hidden=v!==view;$('v-sal').hidden=!(trab&&!neg);$('v-neg').hidden=!(trab&&neg);$('v-ben').hidden=!showBen;
+ $('sbseg').hidden=!(view==='sal'&&tb&&!so);$('sb1').textContent=neg?'Negócio':'Salário';$('sb1').classList.toggle('on',!benSeg);$('sb2').classList.toggle('on',benSeg);
+ {const nb=document.querySelector('nav button[data-v=sal]');if(nb)nb.lastChild.textContent=so?'Benefício':neg?'Negócio':'Salário'}
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  $('fab').hidden=view==='sal'||view==='ag'||view==='tar';$('mes').parentElement.hidden=view==='ag'||view==='tar';
- if(view==='ini')rIni();if(view==='lan')rLan();if(view==='con')rCon();if(view==='sal'){if(renda()!=='clt')rNeg();else rSal()}if(view==='ag')rAg();if(view==='tar')rTar();
+ if(view==='ini')rIni();if(view==='lan')rLan();if(view==='con')rCon();if(view==='sal'){if(showBen)rBen();else if(neg)rNeg();else rSal()}if(view==='ag')rAg();if(view==='tar')rTar();
 }
 function accCards(){return CONTAS.map(c=>`<button class="ac" data-bk="${c[0]}" style="--bk:${c[2]};--bkg:${c[4]}"><p>${c[1]}</p><b>${saldo(c[0])<0?'−':''}${R(Math.abs(saldo(c[0])))}</b></button>`).join('')}
 function rIni(){
@@ -764,12 +780,12 @@ function acoes(id,m){const x=itens(okMes(m)?m:M).find(i=>i.id===id)||lanc[id];if
  `<div class="f" style="margin-top:12px"><div><label for="aco">${ent?'Entrou em':'Saiu de'}</label><select id="aco">${optC(x.conta||'itau')}</select></div><div><label for="adt">Data</label><input id="adt" type="date" value="${hoje()}"></div><div class="w"><label for="avl">Valor ${ent?'recebido':'pago'}</label><input id="avl" type="number" step="0.01" inputmode="decimal" value="${esc(x.valor)}"></div></div>
  <button class="btn pri wfull" id="aok">${ent?'Recebi':x.tipo==='dizimo'?'Dizimei':x.tipo==='fatura'?'Paguei a fatura':'Paguei'}</button>`}
  ${ent&&dzOn()?`<label class="tg" style="margin-top:14px"><input id="adz" type="checkbox" ${temDz(x)?'checked':''}> Entra no dízimo (10%)</label>`:''}
- ${x.origem==='salario'||x.origem==='dizimo'||x.origem==='guia'||x.origem==='fatura'||tr?'':'<button class="btn wfull" id="aed" style="margin-top:8px">Editar</button>'}
+ ${['salario','dizimo','guia','fatura','beneficio'].includes(x.origem)||tr?'':'<button class="btn wfull" id="aed" style="margin-top:8px">Editar</button>'}
  ${x.virtual?'':'<button class="btn dng wfull" id="adl" style="margin-top:8px">Excluir</button>'}<button class="btn wfull" id="acx" style="margin-top:8px">Fechar</button>`);
  $('acx').onclick=fechar;
  if($('aok'))$('aok').onclick=async()=>{const nid=x.id;const d={...x,id:nid,status:'realizado',conta:$('aco').value,data:$('adt').value||hoje(),valor:r2($('avl').value)||x.valor};if(ent)d.dizimo=$('adz').checked;delete d.virtual;lanc[nid]=d;fechar();render();try{const{id,...b}=d;await put('lanc/'+nid,b)}catch(e){}};
  if($('adz'))$('adz').onchange=async()=>{const v=$('adz').checked;if(x.virtual){cfg={...cfg,semDizimo:{...(cfg.semDizimo||{}),[x.id]:!v}};render();try{await put('config/contas',cfg)}catch(e){}}else if(lanc[x.id]){const d={...lanc[x.id],dizimo:v};lanc[x.id]=d;render();try{const{id,...b}=d;await put('lanc/'+x.id,b)}catch(e){}}};
- if($('aun'))$('aun').onclick=async()=>{fechar();if(['salario','dizimo','guia','fatura'].includes(x.origem)){delete lanc[x.id];render();try{await del('lanc/'+x.id)}catch(e){}}else{const d={...x,status:'previsto',conta:null};lanc[x.id]=d;render();try{const{id,...b}=d;await put('lanc/'+x.id,b)}catch(e){}}};
+ if($('aun'))$('aun').onclick=async()=>{fechar();if(['salario','dizimo','guia','fatura','beneficio'].includes(x.origem)){delete lanc[x.id];render();try{await del('lanc/'+x.id)}catch(e){}}else{const d={...x,status:'previsto',conta:null};lanc[x.id]=d;render();try{const{id,...b}=d;await put('lanc/'+x.id,b)}catch(e){}}};
  if($('aed'))$('aed').onclick=()=>formLanc(x);
  if($('adl'))$('adl').onclick=async e=>{const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toque de novo para excluir';return}fechar();delete lanc[x.id];render();try{await del('lanc/'+x.id)}catch(er){}};
 }
@@ -810,11 +826,12 @@ function formBanco(c){const C=CONTAS.find(x=>x[0]===c),b={tipo:'Corrente',pix:[]
 const PERFIL=[['nome','Nome completo','text'],['apelido','Apelido / como quer ser chamado','text'],['nascimento','Data de nascimento','date'],['email','E-mail','email'],['telefone','Telefone / WhatsApp','tel'],['cpf','CPF','text'],['cidade','Cidade / UF','text'],['endereco','Endereço','text'],['profissao','Profissão / empresa','text'],['igreja','Igreja','text'],['emergencia','Contato de emergência','text'],['obs','Observações','text']];
 function iniciais(){const p=cfg.perfil||{};const n=(p.apelido||p.nome||'').trim();$('pfi').textContent=n?n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase():'?'}
 $('pfb').onclick=()=>{const p=cfg.perfil||{};abrir(`<h2>Meu perfil</h2><p class="sm">Fica salvo só para você.</p><div class="f" style="margin-top:10px"><div class="w"><label for="pf-renda">Como você trabalha</label><select id="pf-renda">${Object.entries(RENDA).map(([k,l])=>`<option value="${k}"${renda()===k?' selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="w"><label for="pf-bn">Aposentadoria ou pensão</label><select id="pf-bn">${Object.entries(BENEF).map(([k,l])=>`<option value="${k}"${benef()===k?' selected':''}>${l}</option>`).join('')}</select></div>
  <div class="w"><label for="pf-dz">Calcular dízimo (10% das entradas)</label><select id="pf-dz"><option value="1"${dzOn()?' selected':''}>Sim, calcular o dízimo</option><option value="0"${dzOn()?'':' selected'}>Não calcular</option></select></div>
  ${PERFIL.map(([k,l,t])=>`<div class="w"><label for="pf-${k}">${l}</label><input id="pf-${k}" type="${t}" value="${esc(p[k]||'')}"></div>`).join('')}</div>
  <button class="btn pri wfull" id="pfok">Salvar perfil</button>${window.__email==='cantuariadesouza@gmail.com'?'<button class="btn wfull" id="pfadm" style="margin-top:8px">Cadastros no app (administrador)</button>':''}<button class="btn wfull" id="pfhelp" style="margin-top:8px">Como usar o app</button><button class="btn dng wfull" id="pfsair" style="margin-top:8px">Sair da conta</button><button class="btn wfull" id="pfcx" style="margin-top:8px">Fechar</button>`);
  $('pfhelp').onclick=tutorial;if($('pfadm'))$('pfadm').onclick=cadastrosAdm;$('pfsair').onclick=async()=>{try{['gcalTok','gcalEvs','gcalVolta'].forEach(k=>localStorage.removeItem(k))}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
- $('pfcx').onclick=fechar;$('pfok').onclick=async()=>{const d={...(cfg.perfil||{})};for(const[k]of PERFIL)d[k]=$('pf-'+k).value.trim();d.renda=$('pf-renda').value;cfg={...cfg,perfil:d,dizimo:$('pf-dz').value==='1'};render();iniciais();fechar();try{await put('config/contas',cfg)}catch(e){}}};
+ $('pfcx').onclick=fechar;$('pfok').onclick=async()=>{const d={...(cfg.perfil||{})};for(const[k]of PERFIL)d[k]=$('pf-'+k).value.trim();d.renda=$('pf-renda').value;d.beneficio=$('pf-bn').value;cfg={...cfg,perfil:d,dizimo:$('pf-dz').value==='1'};render();iniciais();fechar();try{await put('config/contas',cfg)}catch(e){}}};
 
 function formSaldo(c){abrir(`<h2>Saldo inicial · ${cNome(c)}</h2><p class="sm">O saldo que havia na conta antes do primeiro lançamento. Os pagamentos e recebimentos confirmados são somados a ele.</p><div class="f" style="margin-top:10px"><div class="w"><label for="si">Saldo inicial (R$)</label><input id="si" type="number" step="0.01" inputmode="decimal" value="${r2(cfg.saldos?.[c]||0)}"></div></div><button class="btn pri wfull" id="sok">Salvar</button><button class="btn wfull" id="scx" style="margin-top:8px">Cancelar</button>`);
  $('scx').onclick=fechar;$('sok').onclick=async()=>{cfg={...cfg,saldos:{...(cfg.saldos||{}),[c]:r2($('si').value)}};fechar();render();try{await put('config/contas',cfg)}catch(e){}}}
@@ -914,6 +931,35 @@ function formCartao(c){const n=!c;c=c||{nome:'',cor:'#8a05be',limite:'',fecha:3,
 $('ccad').onclick=()=>formCartao();
 $('ccards').onclick=e=>{const b=e.target.closest('[data-cc]');if(b)verFatura(b.dataset.cc,M)};
 
+/* aposentadoria e pensão */
+function rBen(){const l=beneficios(),tot=r2(l.reduce((s,b)=>s+calcBen(b).lq,0)),id=idade();
+ $('bliq').textContent=R(tot);$('binfo').textContent=(l.length?l.length+(l.length>1?' benefícios':' benefício'):'Nenhum benefício cadastrado ainda')+(id?' · '+id+' anos'+(id>=65?' (tem isenção extra no IR)':''):' · informe sua data de nascimento no perfil');
+ $('blist').innerHTML=l.map(b=>{const c=calcBen(b),rw=(t,v,cl)=>v>0?`<div class="row"><span>${t}</span><span class="${cl||'red'}">${cl?'':'− '}${R(v)}</span></div>`:'';
+  return `<div class="card" data-bn="${esc(b.id)}" style="cursor:pointer"><div class="row" style="border:0;padding:0 0 6px"><h2 style="margin:0">${esc(b.tipo||'Aposentadoria')}${b.fonte?' · '+esc(b.fonte):''}</h2><span class="sm">dia ${esc(b.dia||25)} ›</span></div>
+  <div class="row"><span>Valor bruto</span><span>${R(c.br)}</span></div>${rw('Previdência do servidor',c.prev)}${rw('Imposto de Renda',c.ir)}${rw('Empréstimo consignado',+b.consignado)}${rw('Cartão consignado (RMC/RCC)',+b.cartao)}${rw('Outros descontos',+b.outros)}
+  <div class="row tot"><span>Líquido</span><span class="grn">${R(c.lq)}</span></div></div>`}).join('')}
+function formBen(b){const n=!b;b=b||{tipo:benef()==='pens'?'Pensão':'Aposentadoria',fonte:'INSS',bruto:'',consignado:'',cartao:'',outros:'',prevPct:0,dia:25,dizimo:true,inicio:hoje().slice(0,7)};
+ abrir(`<h2>${n?'Nova aposentadoria ou pensão':'Editar benefício'}</h2><div class="f">
+ <div><label for="bt">Tipo</label><select id="bt">${['Aposentadoria','Pensão','Outro benefício'].map(t=>`<option${b.tipo===t?' selected':''}>${t}</option>`).join('')}</select></div>
+ <div><label for="bf">Quem paga</label><input id="bf" value="${esc(b.fonte||'')}" placeholder="INSS, prefeitura..."></div>
+ <div><label for="bb">Valor bruto (R$)</label><input id="bb" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(b.bruto)}"></div>
+ <div><label for="bd">Dia do pagamento</label><input id="bd" type="number" min="1" max="28" inputmode="numeric" value="${esc(b.dia)}"></div>
+ <div><label for="bc">Empréstimo consignado</label><input id="bc" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(b.consignado)}"></div>
+ <div><label for="brm">Cartão consignado (RMC/RCC)</label><input id="brm" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(b.cartao)}"></div>
+ <div><label for="bo">Outros descontos</label><input id="bo" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(b.outros)}"></div>
+ <div><label for="bp">Previdência do servidor (%)</label><input id="bp" type="number" step="0.01" min="0" max="22" inputmode="decimal" value="${esc(b.prevPct||0)}"></div>
+ <div class="w"><label class="tg"><input id="bir" type="checkbox" ${b.semIR?'checked':''}> Sou isento de IR por doença grave (moléstia)</label></div>
+ ${dzOn()?`<div class="w"><label class="tg"><input id="bdz" type="checkbox" ${b.dizimo!==false?'checked':''}> Entra no dízimo (10%)</label></div>`:''}
+ </div><p class="sm" id="bprev"></p><p class="msg red" id="berr"></p><button class="btn pri wfull" id="bok">Salvar</button>${n?'':'<button class="btn dng wfull" id="bdl" style="margin-top:8px">Excluir</button>'}<button class="btn wfull" id="bcx" style="margin-top:8px">Cancelar</button>`);
+ const ler=()=>({...b,id:b.id||uid(),tipo:$('bt').value,fonte:$('bf').value.trim(),bruto:r2(Math.max(0,+$('bb').value||0)),dia:Math.min(28,Math.max(1,Math.floor(+$('bd').value||25))),consignado:r2(Math.max(0,+$('bc').value||0)),cartao:r2(Math.max(0,+$('brm').value||0)),outros:r2(Math.max(0,+$('bo').value||0)),prevPct:r2(Math.max(0,+$('bp').value||0)),semIR:$('bir').checked,dizimo:$('bdz')?$('bdz').checked:b.dizimo!==false});
+ const prev=()=>{const c=calcBen(ler());$('bprev').textContent=c.br>0?`Líquido: ${R(c.lq)} (IR ${R(c.ir)}${c.isen?', com isenção de 65+':''}).`:''};prev();$('sh').querySelectorAll('input,select').forEach(e=>e.addEventListener('input',prev));
+ $('bcx').onclick=fechar;
+ $('bok').onclick=async()=>{const d=ler();if(!(d.bruto>0)){$('berr').textContent='Informe o valor bruto.';return}const l=beneficios().filter(x=>x.id!==d.id);l.push(d);cfg={...cfg,beneficios:l};fechar();render();try{await put('config/contas',cfg)}catch(e){}};
+ if($('bdl'))$('bdl').onclick=async e=>{const t=e.target;if(t.dataset.ok!=='1'){t.dataset.ok='1';t.textContent='Toque de novo para excluir';return}cfg={...cfg,beneficios:beneficios().filter(x=>x.id!==b.id)};fechar();render();try{await put('config/contas',cfg)}catch(er){}}}
+$('bnovo').onclick=()=>formBen();
+$('blist').onclick=e=>{const c=e.target.closest('[data-bn]');if(c)formBen(beneficios().find(b=>b.id===c.dataset.bn))};
+$('sb1').onclick=()=>{benSeg=false;render()};$('sb2').onclick=()=>{benSeg=true;render()};
+
 /* negócio (MEI, empresa, autônomo) */
 async function setRenda(r){cfg={...cfg,perfil:{...(cfg.perfil||{}),renda:r}};render();try{await put('config/contas',cfg)}catch(e){}}
 async function setNeg(k,v){cfg={...cfg,negocio:{...(cfg.negocio||{}),[k]:v}};render();try{await put('config/contas',cfg)}catch(e){}}
@@ -950,6 +996,7 @@ function tutorial(){abrir(`<div class="tut"><h2>Como usar o Minhas finanças</h2
 <li><b>Tarefas</b>: sua rotina para marcar, suas <b>metas</b> e as <b>listas de compras</b>.</li>
 <li><b>Agenda</b>: seus compromissos e os vencimentos das contas.</li>
 <li><b>Salário</b>: lance seu holerite (salário, descontos, vale) e o app calcula o líquido, o INSS e o IR. Se você é <b>MEI, tem empresa ou é autônomo</b>, essa aba vira <b>Negócio</b>: mostra o faturamento e já lança as guias (DAS, INSS, carnê-leão).</li>
+<li><b>Aposentadoria e pensão</b>: se você recebe, a aba Salário ganha a parte <b>Aposentadoria</b> (ou vira <b>Benefício</b> para quem não trabalha). Cadastre o valor bruto e os descontos e o app calcula o líquido e o IR.</li>
 <li><b>Cartão de crédito</b>: em Contas, toque em <b>+ Cartão</b>. Depois, ao lançar um gasto, escolha o cartão e as parcelas. Cada mês tem a sua fatura; quando pagar, toque em <b>Pagar esta fatura</b>.</li>
 <li>Toque na bolinha com suas iniciais, lá em cima, para editar o perfil, rever esta ajuda ou sair.</li></ol>
 <p class="sm">Seus dados ficam só na sua conta. Ninguém mais vê.</p></div><button class="btn wfull" id="tutrd" style="margin-bottom:8px">Como você trabalha: ${esc(RENDA[renda()])} (mudar)</button><button class="btn pri wfull" id="tutok">Entendi</button>`);
@@ -977,23 +1024,24 @@ async function cadastrosAdm(){abrir('<h2>Cadastros no app</h2><p class="sm">Carr
  abrir(`<h2>Cadastros no app</h2><div class="grid"><div class="k"><p>Pessoas cadastradas</p><b>${l.length}</b></div><div class="k"><p>Nos últimos 7 dias</p><b class="grn">${h30}</b></div></div>
  <div class="card" style="margin:10px 0">${l.map(x=>`<div class="row"><span>${esc(x.nome)}</span><span class="sm">${dt(x.cadastrado_em)}</span></div>`).join('')||'<p class="empty">Ninguém ainda.</p>'}</div>
  <p class="sm">Aqui aparecem só o nome e a data do cadastro. Os dados financeiros de cada pessoa ficam só com ela.</p><button class="btn wfull" id="admcx">Fechar</button>`);$('admcx').onclick=fechar}
-function cadastro(){$('login').hidden=false;const p=cfg.perfil||{};let rd=p.renda||'',dz=typeof cfg.dizimo==='boolean'?(cfg.dizimo?'1':'0'):'';
+function cadastro(){$('login').hidden=false;const p=cfg.perfil||{};let rd=p.renda||'',dz=typeof cfg.dizimo==='boolean'?(cfg.dizimo?'1':'0'):'',bn=p.beneficio||'';
  const opt=(g,v,l,sel)=>`<button type="button" class="btn wfull${sel?' pri':''}" data-g="${g}" data-v="${v}" style="margin-bottom:8px;text-align:left">${l}</button>`;
  const draw=()=>{$('lbox').innerHTML=`<h1>Complete seu cadastro</h1><p class="sm">Só leva um minuto. Assim o app se ajusta para você.</p>
- <div class="f" style="margin-top:14px"><div><label for="cdn">Seu nome</label><input id="cdn" value="${esc(p.nome||'')}" autocomplete="name"></div></div>
+ <div class="f" style="margin-top:14px"><div class="w"><label for="cdn">Seu nome</label><input id="cdn" value="${esc(p.nome||'')}" autocomplete="name"></div><div class="w"><label for="cdb">Data de nascimento</label><input id="cdb" type="date" value="${esc(p.nascimento||'')}" autocomplete="bday"></div></div>
  <p style="margin:16px 0 8px;font-weight:700">Como você trabalha?</p>${Object.entries(RENDA).map(([k,l])=>opt('rd',k,l,rd===k)).join('')}
+ <p style="margin:16px 0 8px;font-weight:700">Recebe aposentadoria ou pensão?</p>${Object.entries(BENEF).map(([k,l])=>opt('bn',k,l,bn===k)).join('')}
  <p style="margin:16px 0 4px;font-weight:700">Quer que o app calcule o dízimo?</p><p class="sm" style="margin:0 0 8px">10% de cada entrada, previsto no mesmo dia em que o dinheiro entra.</p>
  ${opt('dz','1','Sim, calcular o dízimo',dz==='1')}${opt('dz','0','Não calcular',dz==='0')}
  <p class="msg red" id="cderr"></p><button class="btn pri wfull" id="cdok">Começar a usar</button><button class="lk" id="cdsair" style="display:block;margin:6px auto 0">Sair da conta</button>`;
-  $('lbox').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{p.nome=$('cdn').value;if(b.dataset.g==='rd')rd=b.dataset.v;else dz=b.dataset.v;draw()});
+  $('lbox').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{p.nome=$('cdn').value;p.nascimento=$('cdb').value;if(b.dataset.g==='rd')rd=b.dataset.v;else if(b.dataset.g==='bn')bn=b.dataset.v;else dz=b.dataset.v;draw()});
   $('cdsair').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
-  $('cdok').onclick=async()=>{const nome=$('cdn').value.trim();if(!nome){$('cderr').textContent='Escreva seu nome.';return}if(!rd){$('cderr').textContent='Escolha como você trabalha.';return}if(!dz){$('cderr').textContent='Diga se quer calcular o dízimo.';return}
-   cfg={...cfg,perfil:{...(cfg.perfil||{}),nome,renda:rd},dizimo:dz==='1'};iniciais();$('login').hidden=true;render();try{await put('config/contas',cfg)}catch(e){}if(!cfg.tutorialVisto)tutorial()}};
+  $('cdok').onclick=async()=>{const nome=$('cdn').value.trim();if(!nome){$('cderr').textContent='Escreva seu nome.';return}const nasc=$('cdb').value;if(!nasc){$('cderr').textContent='Informe sua data de nascimento.';return}if(!rd){$('cderr').textContent='Escolha como você trabalha.';return}if(!bn){$('cderr').textContent='Diga se recebe aposentadoria ou pensão.';return}if(!dz){$('cderr').textContent='Diga se quer calcular o dízimo.';return}
+   cfg={...cfg,perfil:{...(cfg.perfil||{}),nome,nascimento:nasc,renda:rd,beneficio:bn},dizimo:dz==='1'};iniciais();$('login').hidden=true;if(bn!=='nao'&&!beneficios().length){view='sal';benSeg=true}render();try{await put('config/contas',cfg)}catch(e){}if(!cfg.tutorialVisto)tutorial()}};
  draw()}
 async function entrou(user){if(userId===user.id)return;userId=user.id;window.__email=String(user.email||'').toLowerCase();$('login').hidden=true;assinar();try{await carregarTudo()}catch(e){erroSalvar(e)}
  if(!cfg.perfil||!cfg.perfil.nome){const nome=user.user_metadata?.nome||'';cfg={...cfg,perfil:{...(cfg.perfil||{}),nome,email:user.email}};iniciais();try{await put('config/contas',cfg)}catch(e){}}
  if(!tarCfg||!tarCfg.lista||!tarCfg.lista.length){if(!(linhas.config||{}).tarefas){tarCfg={lista:[{id:'biblia',tarefa:'Ler a Bíblia',frequencia:'diaria',dias:'',diaMes:null},{id:'oracao',tarefa:'Oração',frequencia:'diaria',dias:'',diaMes:null},{id:'fisica',tarefa:'Atividade física',frequencia:'diaria',dias:'',diaMes:null}]};try{await put('config/tarefas',tarCfg)}catch(e){}}}
- render();if(!(cfg.perfil||{}).renda||typeof cfg.dizimo!=='boolean'){cadastro();return}if(!cfg.tutorialVisto)tutorial()}
+ render();{const pp=cfg.perfil||{};if(!pp.renda||!pp.nascimento||!pp.beneficio||typeof cfg.dizimo!=='boolean'){cadastro();return}}if(!cfg.tutorialVisto)tutorial()}
 sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){telaLogin('nova');return}if(ses&&ses.provider_token){try{localStorage.setItem('gcalTok',JSON.stringify({t:ses.provider_token,exp:Date.now()+55*60000}))}catch(e){}gWin=null;if(localStorage.getItem('gcalVolta')){localStorage.removeItem('gcalVolta');view='ag';agDia=hoje()}setTimeout(()=>{watchAg(true);render()},300)}if(ses&&ses.user)entrou(ses.user)});
 sb.auth.getSession().then(({data})=>{if(data.session&&data.session.user)entrou(data.session.user);else telaLogin('entrar')});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
