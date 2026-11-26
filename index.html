@@ -280,6 +280,7 @@ nav button.on svg{filter:drop-shadow(0 0 6px rgba(62,240,166,.7))}
     <div class="card dia"><h2 id="atit">Dia</h2><div id="alist"></div></div>
     <div class="card prox"><h2>Próximos 7 dias</h2><div id="aprox"></div></div>
     <p class="sm" id="ast" style="font-size:13px"></p>
+    <button class="btn wfull gbtn" id="gcon" style="margin-top:8px">Conectar Google Agenda</button>
     <p class="sm" style="font-size:13px">Cores: <span style="color:#e24646">●</span> contas · <span style="color:#3b82f6">●</span> aniversário · <span style="color:#e0b100">●</span> igreja · <span style="color:#f08a24">●</span> evento da igreja · <span style="color:#22a85a">●</span> fora da igreja</p>
   </section>
 
@@ -524,7 +525,7 @@ function corEv(t){t=t.toLowerCase();if(/anivers/.test(t))return'#3b82f6';
  if(/congresso|retiro|confer[eê]ncia|santa ceia|batismo|vigília|encontro|acampa/.test(t))return'#f08a24';
  if(/culto|conex[aã]o|igreja|m[ií]dia|ora[cç][aã]o|louvor|c[eé]lula|ensaio|minist|escala|alcan[cç]ar/.test(t))return'#e0b100';return'#22a85a'}
 function eventosDia(d){const out=[];
- for(const e of evs){if(e.dia===d)out.push(e)}
+ for(const e of evs.concat(gEvs)){if(e.dia===d)out.push(e)}
  for(const x of Object.values(lanc).concat(itens(d.slice(0,7)).filter(i=>i.virtual))){if(x.status==='realizado'||x.data!==d||x.tipo==='transferencia')continue;if(out.some(o=>o.id==='f-'+x.id))continue;
   const ent=x.tipo==='receita';out.push({id:'f-'+x.id,dia:d,hora:'',titulo:(ent?'Receber: ':'Pagar: ')+x.desc+' · '+R(x.valor),cor:ent?'#178a4a':'#e24646',fin:1,lid:x.id})}
  return out.sort((a,b)=>(a.hora||'').localeCompare(b.hora||''))}
@@ -536,21 +537,26 @@ function rAg(){if(!agDia)agDia=hoje();$('adia').value=agDia;$('atit').textConten
 function parseEvs(p){if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){return[]}}const a=Array.isArray(p)?p:(p&&p.events)||[];
  return a.filter(e=>e&&e.status!=='cancelled').map(e=>{const dt=e.start?.dateTime||'',dd=e.start?.date||'';const dia=(dt||dd).slice(0,10);
   return{id:String(e.id||Math.random()),dia,hora:dt?dt.slice(11,16):'',titulo:String(e.summary||'(sem título)'),local:e.location?String(e.location):'',cor:corEv(String(e.summary||''))}}).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.dia))}
-function watchAg(){if(!mcp)return;const d=agDia||hoje();if(agWin&&d>=agWin[0]&&d<=addDia(agWin[1],-8))return;
- const ini=addDia(d,-7),fim=addDia(d,60);agWin=[ini,fim];if(agUnsub)agUnsub();
- const inp={startTime:ini+'T00:00:00',endTime:fim+'T23:59:00',orderBy:'startTime',pageSize:250};
- agSt='Carregando a Google Agenda...';
- agUnsub=mcp.watchTool('Google Calendar','list_events',inp,ev=>{
-  if(ev.type==='data'){evs=parseEvs(ev.result?.payload);const t=ev.result?.cache?.storedAt?new Date(ev.result.cache.storedAt):new Date();agSt='Google Agenda atualizada às '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+'.';render();return}
-  const c=ev.error?.code;
-  if(c==='approval_required'||c==='not_in_manifest'){agSt='A agenda precisa da sua permissão. Toque em "Hoje" para permitir.';agNeedsAsk=inp}
-  else if(c==='needs_reauth'){evs=[];agSt='Reconecte o Google Calendar em claude.ai, Configurações, Conectores.'}
-  else if(c==='server_not_connected'||c==='selection_required'){evs=[];agSt='Conecte o Google Calendar em claude.ai, Configurações, Conectores.'}
-  else if(c==='blocked_by_policy'){evs=[];agSt='A Google Agenda está bloqueada para esta página.'}
-  else agSt='Não deu para atualizar a Google Agenda agora. Mostrando o que já tinha.';
-  render()},{cache:{staleTime:300000,gcTime:604800000},refetchInterval:900000})}
-let agNeedsAsk=null;
-async function pedirAg(){if(!mcp||!agNeedsAsk)return;try{const r=await mcp.callTool('Google Calendar','list_events',agNeedsAsk);evs=parseEvs(r.payload);agNeedsAsk=null;agSt='Google Agenda conectada.';render()}catch(e){agSt='Sem permissão para ler a agenda ainda.';render()}}
+let gEvs=[],gWin=null;
+try{gEvs=JSON.parse(localStorage.getItem('gcalEvs')||'[]')}catch(e){}
+const gTok=()=>{try{const t=JSON.parse(localStorage.getItem('gcalTok')||'null');return t&&t.exp>Date.now()?t.t:null}catch(e){return null}};
+function gStatus(){const t=gTok(),b=$('gcon');if(b)b.textContent=t?'Google Agenda conectada ✓ (atualizar)':(gEvs.length?'Atualizar Google Agenda':'Conectar Google Agenda')}
+async function watchAg(f){gStatus();const t=gTok();if(!t){if(gEvs.length&&!agSt)agSt='Mostrando a Google Agenda da última conexão.';return}
+ const d=agDia||hoje();if(!f&&gWin&&d>=gWin[0]&&d<=addDia(gWin[1],-8))return;
+ const ini=addDia(d,-7),fim=addDia(d,60);gWin=[ini,fim];
+ const off=(()=>{const m=-new Date().getTimezoneOffset(),s=m>=0?'+':'-',a=Math.abs(m);return s+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')})();
+ const q=new URLSearchParams({timeMin:ini+'T00:00:00'+off,timeMax:fim+'T23:59:00'+off,singleEvents:'true',orderBy:'startTime',maxResults:'250'});
+ try{const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?'+q,{headers:{Authorization:'Bearer '+t}});
+  if(r.status===401){localStorage.removeItem('gcalTok');agSt='A conexão com a Google Agenda expirou. Toque em "Atualizar Google Agenda".';gStatus();if(view==='ag')rAg();return}
+  if(!r.ok){if(r.status===403){localStorage.removeItem('gcalTok');gStatus()}agSt=r.status===403?'Faltou permitir a leitura da agenda. Toque em "Conectar Google Agenda" e marque a permissão da agenda.':'Não deu para ler a Google Agenda agora.';if(view==='ag')rAg();return}
+  const j=await r.json();gEvs=parseEvs(j.items||[]).map(e=>({...e,g:1}));try{localStorage.setItem('gcalEvs',JSON.stringify(gEvs))}catch(e){}
+  const n=new Date();agSt='Google Agenda atualizada às '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+'.';render()}
+ catch(e){agSt='Sem conexão para ler a Google Agenda.';if(view==='ag')rAg()}}
+async function conectarGcal(){if(gTok())return watchAg(true);try{localStorage.setItem('gcalVolta','1')}catch(e){}
+ const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,scopes:'https://www.googleapis.com/auth/calendar.readonly',queryParams:{prompt:'consent',include_granted_scopes:'true'}}});
+ if(error){agSt=traduz(error);rAg()}}
+function pedirAg(){}
+$('gcon').onclick=conectarGcal;
 $('ap').onclick=()=>{agDia=addDia(agDia||hoje(),-1);render()};$('an').onclick=()=>{agDia=addDia(agDia||hoje(),1);render()};
 $('ahj').onclick=()=>{agDia=hoje();render();pedirAg()};$('adia').onchange=e=>{if(e.target.value){agDia=e.target.value;render()}};
 for(const id of['alist','aprox','ihoje'])$(id).onclick=e=>{const b=e.target.closest('[data-lid]');if(b)return acoes(b.dataset.lid,b.dataset.m);const v=e.target.closest('[data-ev]');if(v)formAg(agMan[v.dataset.ev])};
@@ -750,7 +756,7 @@ const PERFIL=[['nome','Nome completo','text'],['apelido','Apelido / como quer se
 function iniciais(){const p=cfg.perfil||{};const n=(p.apelido||p.nome||'').trim();$('pfi').textContent=n?n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase():'?'}
 $('pfb').onclick=()=>{const p=cfg.perfil||{};abrir(`<h2>Meu perfil</h2><p class="sm">Fica salvo só para você.</p><div class="f" style="margin-top:10px">${PERFIL.map(([k,l,t])=>`<div class="w"><label for="pf-${k}">${l}</label><input id="pf-${k}" type="${t}" value="${esc(p[k]||'')}"></div>`).join('')}</div>
  <button class="btn pri wfull" id="pfok">Salvar perfil</button><button class="btn wfull" id="pfhelp" style="margin-top:8px">Como usar o app</button><button class="btn dng wfull" id="pfsair" style="margin-top:8px">Sair da conta</button><button class="btn wfull" id="pfcx" style="margin-top:8px">Fechar</button>`);
- $('pfhelp').onclick=tutorial;$('pfsair').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
+ $('pfhelp').onclick=tutorial;$('pfsair').onclick=async()=>{try{['gcalTok','gcalEvs','gcalVolta'].forEach(k=>localStorage.removeItem(k))}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
  $('pfcx').onclick=fechar;$('pfok').onclick=async()=>{const d={};for(const[k]of PERFIL)d[k]=$('pf-'+k).value.trim();cfg={...cfg,perfil:d};iniciais();fechar();try{await put('config/contas',cfg)}catch(e){}}};
 
 function formSaldo(c){abrir(`<h2>Saldo inicial · ${cNome(c)}</h2><p class="sm">O saldo que havia na conta antes do primeiro lançamento. Os pagamentos e recebimentos confirmados são somados a ele.</p><div class="f" style="margin-top:10px"><div class="w"><label for="si">Saldo inicial (R$)</label><input id="si" type="number" step="0.01" inputmode="decimal" value="${r2(cfg.saldos?.[c]||0)}"></div></div><button class="btn pri wfull" id="sok">Salvar</button><button class="btn wfull" id="scx" style="margin-top:8px">Cancelar</button>`);
@@ -846,7 +852,7 @@ async function entrou(user){if(userId===user.id)return;userId=user.id;$('login')
  if(!cfg.perfil||!cfg.perfil.nome){const nome=user.user_metadata?.nome||'';cfg={...cfg,perfil:{...(cfg.perfil||{}),nome,email:user.email}};iniciais();try{await put('config/contas',cfg)}catch(e){}}
  if(!tarCfg||!tarCfg.lista||!tarCfg.lista.length){if(!(linhas.config||{}).tarefas){tarCfg={lista:[{id:'biblia',tarefa:'Ler a Bíblia',frequencia:'diaria',dias:'',diaMes:null},{id:'oracao',tarefa:'Oração',frequencia:'diaria',dias:'',diaMes:null},{id:'fisica',tarefa:'Atividade física',frequencia:'diaria',dias:'',diaMes:null}]};try{await put('config/tarefas',tarCfg)}catch(e){}}}
  render();if(!cfg.tutorialVisto)tutorial()}
-sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){telaLogin('nova');return}if(ses&&ses.user)entrou(ses.user)});
+sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){telaLogin('nova');return}if(ses&&ses.provider_token){try{localStorage.setItem('gcalTok',JSON.stringify({t:ses.provider_token,exp:Date.now()+55*60000}))}catch(e){}gWin=null;if(localStorage.getItem('gcalVolta')){localStorage.removeItem('gcalVolta');view='ag';agDia=hoje()}setTimeout(()=>{watchAg(true);render()},300)}if(ses&&ses.user)entrou(ses.user)});
 sb.auth.getSession().then(({data})=>{if(data.session&&data.session.user)entrou(data.session.user);else telaLogin('entrar')});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 render();
