@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=Nunito:wght@400;600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<script>try{const a=JSON.parse(localStorage.getItem('aparencia')||'{}');if(a.tema==='claro')document.documentElement.classList.add('claro');if(a.fonte&&a.fonte!=='figtree')document.documentElement.classList.add('f-'+a.fonte)}catch(e){}</script>
+<script>try{const a=JSON.parse(localStorage.getItem('aparencia')||'{}');if(a.tema==='claro')document.documentElement.classList.add('claro');}catch(e){}</script>
 <style>
 /* VOICE: finanças pessoais de bolso, direto, números em primeiro lugar
    IDEA: o extrato do mês: previsto x realizado, conta por conta
@@ -865,7 +865,7 @@ $('pfb').onclick=()=>{const p=cfg.perfil||{};abrir(`<h2>Meu perfil</h2><p class=
  <div class="w"><label for="pf-bn">Aposentadoria ou pensão</label><select id="pf-bn">${Object.entries(BENEF).map(([k,l])=>`<option value="${k}"${benef()===k?' selected':''}>${l}</option>`).join('')}</select></div>
  <div class="w"><label for="pf-dz">Calcular dízimo (10% das entradas)</label><select id="pf-dz"><option value="1"${dzOn()?' selected':''}>Sim, calcular o dízimo</option><option value="0"${dzOn()?'':' selected'}>Não calcular</option></select></div>
  ${PERFIL.map(([k,l,t])=>`<div class="w"><label for="pf-${k}">${l}</label><input id="pf-${k}" type="${t}" value="${esc(p[k]||'')}"></div>`).join('')}</div>
- <button class="btn pri wfull" id="pfok">Salvar perfil</button>${window.__email==='cantuariadesouza@gmail.com'?'<button class="btn wfull" id="pfadm" style="margin-top:8px">Cadastros no app (administrador)</button>':''}<button class="btn wfull" id="pfap" style="margin-top:8px">Aparência (modo claro/escuro e letra)</button><button class="btn wfull" id="pfhelp" style="margin-top:8px">Como usar o app</button><button class="btn dng wfull" id="pfsair" style="margin-top:8px">Sair da conta</button><button class="btn wfull" id="pfcx" style="margin-top:8px">Fechar</button>`);
+ <button class="btn pri wfull" id="pfok">Salvar perfil</button>${window.__email==='cantuariadesouza@gmail.com'?'<button class="btn wfull" id="pfadm" style="margin-top:8px">Cadastros no app (administrador)</button>':''}<button class="btn wfull" id="pfap" style="margin-top:8px">Aparência (modo claro ou escuro)</button><button class="btn wfull" id="pfhelp" style="margin-top:8px">Como usar o app</button><button class="btn dng wfull" id="pfsair" style="margin-top:8px">Sair da conta</button><button class="btn wfull" id="pfcx" style="margin-top:8px">Fechar</button>`);
  $('pfhelp').onclick=tutorial;$('pfap').onclick=aparencia;if($('pfadm'))$('pfadm').onclick=cadastrosAdm;$('pfsair').onclick=async()=>{try{['gcalTok','gcalEvs','gcalVolta'].forEach(k=>localStorage.removeItem(k))}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
  $('pfcx').onclick=fechar;$('pfok').onclick=async()=>{const d={...(cfg.perfil||{})};for(const[k]of PERFIL)d[k]=$('pf-'+k).value.trim();d.renda=$('pf-renda').value;d.beneficio=$('pf-bn').value;cfg={...cfg,perfil:d,dizimo:$('pf-dz').value==='1'};render();iniciais();fechar();try{await put('config/contas',cfg)}catch(e){}}};
 
@@ -992,15 +992,15 @@ function formConta(c){const n=!c;c=c||{nome:'',cor:'#8a05be'};let cor=c.cor;
 $('cger').onclick=gerContas;
 
 /* aparência */
-function aplicarAparencia(a){const h=document.documentElement;h.classList.toggle('claro',a.tema==='claro');h.classList.remove('f-nunito','f-atkinson');if(a.fonte&&a.fonte!=='figtree')h.classList.add('f-'+a.fonte);try{localStorage.setItem('aparencia',JSON.stringify(a))}catch(e){}}
+function aplicarAparencia(a){const h=document.documentElement;h.classList.toggle('claro',a.tema==='claro');h.classList.remove('f-nunito','f-atkinson');try{localStorage.setItem('aparencia',JSON.stringify(a))}catch(e){}}
 const FONTES=[['figtree','Moderna','Figtree'],['nunito','Arredondada','Nunito'],['atkinson','Fácil de ler','Atkinson Hyperlegible']];
 function aparencia(){const a={tema:'escuro',fonte:'figtree',...(cfg.aparencia||{})};
  abrir(`<h2>Aparência</h2><p class="sm" style="margin-bottom:8px">Modo</p><div class="seg" style="margin-bottom:16px"><button data-tm="escuro" class="${a.tema!=='claro'?'on':''}">Escuro</button><button data-tm="claro" class="${a.tema==='claro'?'on':''}">Claro</button></div>
- <p class="sm" style="margin-bottom:8px">Letra</p>${FONTES.map(([k,l,f])=>`<button class="fopt${a.fonte===k?' on':''}" data-fn="${k}" style="font-family:'${f}',sans-serif"><b>${l}</b><span>Saldo total R$ 1.234,56 · Agenda de hoje</span></button>`).join('')}
+
  <button class="btn wfull" id="apcx">Pronto</button>`);
  const salva=async()=>{cfg={...cfg,aparencia:a};aplicarAparencia(a);try{await put('config/contas',cfg)}catch(e){}};
  $('sh').querySelectorAll('[data-tm]').forEach(b=>b.onclick=async()=>{a.tema=b.dataset.tm;await salva();aparencia()});
- $('sh').querySelectorAll('[data-fn]').forEach(b=>b.onclick=async()=>{a.fonte=b.dataset.fn;await salva();aparencia()});$('apcx').onclick=fechar}
+ $('apcx').onclick=fechar}
 
 /* aposentadoria e pensão */
 function rBen(){const l=beneficios(),tot=r2(l.reduce((s,b)=>s+calcBen(b).lq,0)),id=idade();
