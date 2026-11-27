@@ -432,7 +432,7 @@ const CONTAS_LEG=[['carteira','Carteira','#1b8a4c','#ffffff','linear-gradient(13
 let CONTAS=CONTAS_LEG.slice(0,1);
 const BCORES=[['Verde','#1b8a4c'],['Roxo (Nubank)','#8a05be'],['Laranja (Itaú, Inter)','#ec7000'],['Vermelho (Santander, Bradesco)','#cc0000'],['Azul claro (Mercado Pago)','#009ee3'],['Azul (Caixa)','#1f4fd1'],['Amarelo (Banco do Brasil)','#e0b100'],['Preto (C6)','#2a2a30'],['Verde-água (PicPay)','#11c76f'],['Rosa','#e0407b'],['Cinza','#6b7280']];
 function listaContas(){if(Array.isArray(cfg.contasLista))return cfg.contasLista;const usa=new Set(Object.values(lanc).flatMap(x=>[x.conta,x.destino]).concat(Object.keys(cfg.saldos||{}),Object.keys(cfg.bancos||{})));
- const antigo=(window.__criado||'9')<'2026-11-26T22:00';return CONTAS_LEG.filter(c=>antigo||c[0]==='carteira'||usa.has(c[0])).map(c=>({id:c[0],nome:c[1],cor:c[2]}))}
+ const antigo=window.__email==='cantuariadesouza@gmail.com';return CONTAS_LEG.filter(c=>antigo||c[0]==='carteira'||usa.has(c[0])).map(c=>({id:c[0],nome:c[1],cor:c[2]}))}
 function syncContas(){CONTAS=listaContas().map(c=>{const L=CONTAS_LEG.find(x=>x[0]===c.id&&x[2]===c.cor);return[c.id,c.nome,c.cor,'#ffffff',L?L[4]:ccGrad(c.cor)]});if(!CONTAS.length)CONTAS=CONTAS_LEG.slice(0,1)}
 const cNome=id=>(CONTAS.find(c=>c[0]===id)||[,'—'])[1];
 const TIPOS={receita:['Receita','+','#178a4a'],despesa:['Despesa fixa','D','#c93434'],gasto:['Gasto','G','#e0782a'],investimento:['Investimento','I','#3b6fd8'],transferencia:['Transferência','⇄','#7a7a80'],dizimo:['Dízimo','10%','#b8860b']};
